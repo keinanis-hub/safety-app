@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>אפליקציית הבטיחות לקבלן</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#02175d">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Heebo:wght@400;600;700&display=swap">
+<style>
+/* VOICE work tool for a site foreman, plain and fast with gloves on
+   IDEA the site's legal folder (הפנקס הכללי) as a phone app: every record is a form from the regulations, with who must receive it
+   PICTURE the home "site board": legal readiness ring + today's duties, each opening its form
+   COLOUR navy #02175d cover, white/ink ground, union yellow #ffd339 accent, red/amber/green status only
+   TYPE Rubik (titles) + Heebo (text)
+   LAYOUT phone first: navy top bar, one column, fixed bottom nav; on desktop a centred 560px phone column */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f8,#0e1220);--card:light-dark(#ffffff,#171c2e);--ink:light-dark(#0f1730,#eef0f6);--mut:light-dark(#5a6278,#a5acc0);--line:light-dark(#dde1ea,#2a3148);
+--navy:#02175d;--yel:#ffd339;--red:light-dark(#c9252c,#ff6b6b);--amb:light-dark(#b45f06,#ffb547);--grn:light-dark(#1d7a3a,#5fd38a);
+--redbg:light-dark(#fde8e8,#3a1518);--ambbg:light-dark(#fff3d6,#3a2a0c);--grnbg:light-dark(#e3f5e9,#12301d);--sel:light-dark(#02175d,#ffd339);--selink:light-dark(#fff,#02175d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.top img{width:54px;background:#fff;border-radius:7px;padding:3px 5px;flex:none}
+.top h1{font:700 19px/1.15 Rubik,Heebo,sans-serif;margin:0}
+.top small{display:block;color:#c9d0ea;font-size:13px}
+.top .back{background:none;border:0;color:#fff;font:700 26px/1 Heebo,sans-serif;padding:4px 8px;cursor:pointer;margin-inline-start:-6px}
+main{flex:1;padding:14px max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+nav.bn{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bn div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.bn a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 9px;color:var(--mut);text-decoration:none;font-size:12.5px;font-weight:600}
+nav.bn a svg{width:24px;height:24px}
+nav.bn a[aria-current=page]{color:var(--ink)}
+nav.bn a[aria-current=page] svg{color:var(--navy);background:var(--yel);border-radius:99px;padding:2px 12px;width:48px;box-sizing:content-box;height:22px}
+h2{font:700 22px/1.2 Rubik,Heebo,sans-serif;margin:4px 0 0}
+h3{font:700 17px/1.3 Rubik,Heebo,sans-serif;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mut{color:var(--mut);font-size:14px}.sm{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.btn{font:700 16px Heebo,Arial,sans-serif;border:0;border-radius:12px;padding:12px 16px;background:var(--navy);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;text-align:center}
+.btn.y{background:var(--yel);color:var(--navy)}.btn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.wa{background:#1f9d55}.btn.red{background:var(--red)}.btn.ok{background:var(--grn)}
+.btn.s{min-height:40px;padding:8px 12px;font-size:14px;border-radius:10px}.btn.full{width:100%}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{font:16px Heebo,Arial,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:380px){.g2{grid-template-columns:1fr}}
+.fl{font-weight:700;font-size:15px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;width:100%;height:100%}
+.chip span{display:inline-block;padding:9px 14px;border:2px solid var(--line);border-radius:99px;font-size:15px;font-weight:600;background:var(--card);min-height:42px}
+.chip input:checked+span{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.chip input:focus-visible+span{outline:3px solid var(--yel);outline-offset:2px}
+.chip.bad input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.board{background:var(--navy);color:#fff;border-radius:18px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.ring{width:112px;height:112px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 28px Rubik,sans-serif}
+.board h2{color:#fff;font-size:20px}.board p{margin:4px 0 0;color:#dfe4f5;font-size:14px}
+.duty{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);border-inline-start:6px solid var(--c)}
+.duty i{font-style:normal;font-size:20px}.duty b{display:block;font-size:15px}.duty span{font-size:13px;color:var(--mut)}
+.forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.forms a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:64px}
+.forms a b{font-size:15px;line-height:1.25}.forms a span{font-size:12px;color:var(--mut)}
+.list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:right;font:inherit;color:inherit;width:100%;cursor:pointer;text-decoration:none}
+.it.r{border-inline-start:6px solid var(--red)}.it.a{border-inline-start:6px solid var(--amb)}.it.g{border-inline-start:6px solid var(--grn)}.it.n{border-inline-start:6px solid var(--navy)}
+.it img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.p-red{background:var(--redbg);color:var(--red)}.p-amb{background:var(--ambbg);color:var(--amb)}.p-grn{background:var(--grnbg);color:var(--grn)}.p-mut{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:600 14px Heebo,Arial,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--sel);color:var(--selink);border-color:var(--sel)}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.tri{display:flex;gap:4px}.tri label{position:relative}.tri input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tri span{display:grid;place-items:center;width:44px;height:42px;border:2px solid var(--line);border-radius:10px;font-weight:700}
+.tri .o input:checked+span{background:var(--grn);border-color:var(--grn);color:#fff}
+.tri .x input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.tri .n input:checked+span{background:var(--mut);border-color:var(--mut);color:#fff}
+.tri input:focus-visible+span{outline:3px solid var(--yel)}
+.law{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.law b{color:var(--ink)}
+.share{border:2px solid var(--yel);background:light-dark(#fffbea,#22200f)}
+.shr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.shr:first-of-type{border-top:0}
+.file{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.file .ic{width:38px;height:38px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.file img.ic{object-fit:cover;background:none}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px}
+.sigimg{height:40px;background:#fff;border-radius:6px;border:1px solid var(--line)}
+.sig{background:#fff;border:2px dashed var(--line);border-radius:12px;width:100%;height:170px;touch-action:none;display:block}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(2,23,93,.45)}
+.dlg{padding:16px;display:flex;flex-direction:column;gap:10px}
+.banner{background:var(--ambbg);border-radius:12px;padding:10px 12px;font-size:14px}
+.demo{background:var(--yel);color:var(--navy);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:9;max-width:90vw}
+.mx{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));gap:3px;font-size:12.5px;text-align:center}
+.mx div{padding:8px 2px;border-radius:6px;font-weight:700}.mx .h{color:var(--mut);font-weight:600}
+.lv-c{background:#e5484d;color:#fff}.lv-h{background:#f59e0b;color:#111}.lv-m{background:#ffd339;color:#111}.lv-l{background:#7bc67b;color:#111}
+.menu a{display:flex;gap:12px;align-items:center;padding:13px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
+.menu a i{font-style:normal;width:36px;height:36px;border-radius:9px;background:var(--yel);color:var(--navy);display:grid;place-items:center;font-size:18px;flex:none}
+.menu a b{display:block}.menu a span{font-size:13.5px;color:var(--mut)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grn)}
+.empty{text-align:center;color:var(--mut);padding:18px 8px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.focus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ft{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--amb);border-radius:12px;padding:10px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:2px;min-height:96px}
+.ft.ok{border-top-color:var(--grn)}.ft.bad{border-top-color:var(--red)}
+.ft i{font-style:normal;font-size:24px;line-height:1}.ft b{font-size:15px;line-height:1.2}.ft span{font-size:12.5px;color:var(--mut);line-height:1.3}
+.ft.bad span:nth-of-type(1){color:var(--red);font-weight:700}
+@media(max-width:360px){.focus{grid-template-columns:1fr}.ft{min-height:0}}
+.fhero{display:flex;gap:12px;align-items:center;background:var(--navy);color:#fff;border-radius:16px;padding:14px}
+.fhero i{font-style:normal;font-size:40px;line-height:1;background:var(--yel);border-radius:14px;width:62px;height:62px;display:grid;place-items:center;flex:none}
+.fhero h2{color:#fff;margin:0}.fhero p{margin:2px 0 0;color:#dfe4f5;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div id="app" dir="rtl" lang="he">
+  <header class="top" id="top"></header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<nav class="bn" aria-label="ניווט ראשי"><div>
+  <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>בית</a>
+  <a href="#book" data-r="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>פנקס</a>
+  <a href="#hazards" data-r="hazards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>מפגעים</a>
+  <a href="#workers" data-r="workers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.3"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M15 10h3M15 13.5h3"/></svg>עובדים</a>
+  <a href="#more" data-r="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>עוד</a>
+</div></nav>
+<dialog id="dlg" aria-labelledby="dlg-h"><div class="dlg" id="dlg-in"></div></dialog>
+
+<script>
+{
+/* ================= reference data ================= */
+const RISKS={"groups":[["lift","ציוד הרמה"],["height","עבודה בגובה ושלד"],["earth","עבודות עפר וכלים כבדים"],["power","חשמל ואש"],["struct","הריסה ויציקות"],["health","גיהות ובריאות"],["site","סביבת האתר ועובדים"]],"risks":[{"id":"tower","g":"lift","n":"עגורן צריח","d":"עגורן קבוע באתר להרמת חומרים."},{"id":"mobile","g":"lift","n":"עגורן נייד (מנוף אוטומטי)","d":"עגורן על גלגלים או זחלים שמגיע לאתר להרמות."},{"id":"truck","g":"lift","n":"משאית מנוף (עגורן להעמסה עצמית)","d":"משאית עם זרוע הרמה לפריקה והעמסה של חומרים."},{"id":"forklift","g":"lift","n":"מלגזה או מלגזה טלסקופית (מנוף טלסקופי)","d":"כלי להרמה והובלה של משטחים וחומרים."},{"id":"mewp","g":"lift","n":"במת הרמה ממונעת (מספריים או זרוע)","d":"במה להרמת עובדים לעבודה בגובה."},{"id":"hoist","g":"lift","n":"מעלית בנייה, מגבה חומרים או כננת","d":"מתקן קבוע להעלאת חומרים או אנשים לקומות."},{"id":"height","g":"height","n":"עבודה בגובה (מעל 2 מטרים)","d":"כל עבודה שבה יש סכנת נפילה מגובה של 2 מ' ומעלה."},{"id":"scaff","g":"height","n":"פיגומים","d":"פיגום חיצוני או פנימי לעבודה בגובה."},{"id":"edges","g":"height","n":"פתחים, שוליים ופירים","d":"פתחים ברצפה, פירי מעליות, חדרי מדרגות, מרפסות ושולי תקרה."},{"id":"fallobj","g":"height","n":"נפילת חפצים וחומרים מגובה","d":"חומרים, כלים ופסולת שנופלים מקומות עליונות, מפיגום או ממטען מורם."},{"id":"forms","g":"height","n":"טפסנות ותבניות","d":"תבניות ליציקה, כולל תבניות מתועשות ומטפסות."},{"id":"dig","g":"earth","n":"חפירות ותעלות","d":"חפירת יסודות, מרתפים ותעלות לתשתיות."},{"id":"heavy","g":"earth","n":"ציוד מכני הנדסי (מחפר, שופל, באגר, מכבש)","d":"כלים כבדים שנעים באתר."},{"id":"elec","g":"power","n":"חשמל זמני באתר","d":"לוחות חשמל זמניים, כבלים מאריכים וכלים חשמליים."},{"id":"lines","g":"power","n":"קווי חשמל עיליים או תת־קרקעיים ליד האתר","d":"רשת חברת החשמל שעוברת מעל האתר, לצידו או מתחתיו."},{"id":"hot","g":"power","n":"עבודה בחום (ריתוך, חיתוך, השחזה, איטום בלהבה)","d":"כל עבודה שיוצרת אש, ניצוצות או חום גבוה."},{"id":"demo","g":"struct","n":"הריסה ופירוק","d":"הריסת מבנה או חלקו, כולל פינוי־בינוי ותמ\"א."},{"id":"concrete","g":"struct","n":"יציקות, משאבת בטון ומערבלים","d":"משאבת בטון, מערבל ויציקה בגובה."},{"id":"rebar","g":"struct","n":"ברזל זיון וקוצים בולטים","d":"מוטות ברזל בולטים שעלולים לשפד בנפילה."},{"id":"dust","g":"health","n":"אבק וסיליקה (חיתוך, קידוח, ליטוש)","d":"חיתוך בלוקים, בטון, אבן ושיש, וליטוש וקידוח."},{"id":"noise","g":"health","n":"רעש (פטישונים, מסורים, מחוללים)","d":"חשיפה מתמשכת לרעש של כלים וכלים כבדים."},{"id":"chem","g":"health","n":"חומרים מסוכנים (איטום, ממסים, דלקים, צבעים)","d":"חומרים כימיים שנמצאים בשימוש באתר."},{"id":"heat","g":"health","n":"עומס חום (עבודה בחוץ בקיץ)","d":"עבודה בשמש ובחום כבד."},{"id":"confined","g":"health","n":"חלל מוקף (בורות, ביוב, מכלים, פירים סגורים)","d":"מקום סגור עם אוורור טבעי מוגבל."},{"id":"public","g":"site","n":"עבודה סמוך לציבור, מדרכה או כביש","d":"אתר בלב שכונה, מול בית ספר או ליד דרך פתוחה."},{"id":"foreign","g":"site","n":"עובדים שלא דוברים עברית","d":"עובדים זרים או עובדים בשפות אחרות."},{"id":"tools","g":"site","n":"כלים מכניים ידניים (מסור, דיסק, מקדחה, מסמרת)","d":"כלים חשמליים ופנאומטיים מיטלטלים."}]};
+const ROLES=[["client","מזמין העבודה"],["contractor","מבצע הבנייה (הקבלן)"],["controller","בקר בטיחות"],["siteManager","מנהל אתר"],["foreman","מנהל עבודה"],["safety","ממונה בטיחות"]];
+const RN=Object.fromEntries(ROLES);
+const PROFS=["טפסן","ברזלן","בנאי","מפעיל עגורן","אתת","מפעיל ציוד","חשמלאי","רתך","פועל כללי","טייח","רצף","אינסטלטור","מנהל עבודה","אחר"];
+const LANGS=["עברית","ערבית","רוסית","אמהרית","טיגרינית","סינית","רומנית","אוקראינית","הודית","תאית","אחר"];
+const CERTS=["עבודה בגובה","מפעיל עגורן צריח","מפעיל עגורן נייד","מפעיל משאית מנוף","מפעיל מלגזה","מפעיל במת הרמה","אתת","בונה פיגומים","ריתוך","חשמלאי","מגיש עזרה ראשונה","רישום מנהל עבודה","אחר"];
+const EQUIP=["עגורן צריח","עגורן נייד","משאית מנוף","מלגזה / טלסקופי","במת הרמה","מעלית בנייה / מגבה","מחפר / שופל","משאבת בטון","מערבל","גנרטור","אחר"];
+const WORKS=[["עבודה בגובה ושולי תקרה","height","רתמה מחוברת, מעקות, פתחים מכוסים"],["טפסנות","forms","תבניות לפי תוכנית, משטח עבודה עם מעקה"],["ברזלנות","rebar","כיסוי קוצים, כפפות"],["יציקת בטון","concrete","בדיקת טפסות לפני יציקה, מרחק מצינור המשאבה"],["הרמות בעגורן","tower","אתת מוסמך, אזור הרמה סגור, אף אחד מתחת למטען"],["עבודה על פיגום","scaff","פיגום נבדק ומסומן, משטח מלא ומעקה"],["חפירה ועבודות עפר","dig","דיפון או שיפוע, גידור, סולם"],["ציוד מכני הנדסי","heavy","מכוון תנועה, אפוד זוהר, מרחק מהכלי"],["חשמל זמני","elec","לוח עם מפסק פחת, כבלים מוגנים"],["ריתוך, חיתוך, השחזה","hot","היתר עבודה בחום, מטף, הרחקת חומרים דליקים"],["הריסה ופירוק","demo","תוכנית הריסה, אזור סגור"],["חיתוך וקידוח (אבק)","dust","חיתוך רטוב, מסכה"],["איטום וחומרים מסוכנים","chem","אוורור, כפפות, גיליון בטיחות"],["חלל מוקף","confined","היתר, בדיקת אוויר, צופה בחוץ"],["פריקה ממשאית","truck","מפעיל מוסמך, אזור סגור"],["גמר וטיח","tools","סולמות תקינים, כלים עם מגנים"]];
+const HAZCAT={"עבודה בגובה":["פתח לא מגודר","שולי תקרה בלי מעקה","עובד בגובה בלי רתמה מחוברת","פיר לא מכוסה","סולם פגום או לא מקובע"],"פיגומים":["פיגום בלי כרטיס בדיקה","משטח עבודה חסר","חסר מעקה או לוח רגל","פיגום לא מעוגן"],"נפילת חפצים":["חומרים לא מקובעים בשולי תקרה","חסר לוח רגל בפיגום או בשוליים","זריקת חומרים או פסולת מגובה","עבודה מעל מעבר בלי רשת או סוכך","שהייה מתחת למטען מורם","כלים בגובה לא קשורים"],"ציוד הרמה":["תסקיר לא בתוקף","הרמה בלי אתת","עובדים מתחת למטען","אביזר הרמה פגום"],"חשמל":["לוח פתוח או בלי מפסק פחת","כבל חשוף או פגוע","חיבור מאולתר","עבודה ליד קו מתח"],"חפירות":["חפירה בלי דיפון או שיפוע","אין גידור סביב החפירה","אין סולם ירידה"],"מכונות":["חלק מסוכן לא מגודר","כלי בלי מגן","מפעיל בלי הסמכה"],"אש וחומרים":["אין מטף זמין","חומר דליק ליד עבודה בחום","חומר מסוכן לא מסומן"],"סדר וגישה":["מעבר חסום","פסולת מצטברת","תאורה חסרה","גדר היקפית פרוצה"],"ציוד מגן":["עובד בלי קסדה","עובד בלי נעלי בטיחות","חסר ציוד מגן לעבודה"],"אחר":["אחר"]};
+const AREAS=["חזית","פנים","גג","חצר","פיר","חדר מדרגות","מרתף","חניה"];
+const CONDS=["רגיל","חום כבד","רוח חזקה","גשם / חלקלק","אבק"];
+const PERMITS=["עבודה בגובה","עבודה בחום","הרמה בעגורן","חפירה מעל 1.2 מ׳","ליד חשמל","חלל מוקף","הריסה"];
+const PRECHECKS=["פיגומים נבדקו ומסומנים","מעקות, פתחים ושוליים מגודרים","לוח חשמל עם מפסק פחת","ציוד מגן לכל עובד","דרכי גישה ומילוט פנויות","מטף וציוד עזרה ראשונה במקום","אזור הרמה מגודר, אין שהייה מתחת למטען"];
+const SURVEY={"גישה וסדר":["גדר היקפית שלמה ושער נעול","שלט האתר מעודכן (מזמין, בקר, מנהל אתר, מנהל עבודה)","מעברים פנויים","תאורה מספקת"],"עבודה בגובה":["מעקות בכל שולי התקרות","פתחים ופירים מכוסים","עובדים בגובה עם רתמה מחוברת","סולמות תקינים ומקובעים"],"פיגומים":["כרטיס בדיקה בתוקף","משטחים מלאים עם מעקה ולוח רגל","עיגון לפי התוכנית"],"ציוד הרמה":["תסקירים בתוקף","אזור הרמה סגור","אתת בכל הרמה"],"חשמל":["לוח נעול עם מפסק פחת","כבלים מוגבהים או מוגנים","מרחק מקווי מתח"],"חפירות":["דיפון או שיפוע","גידור ושילוט","סולם ירידה"],"אש וחומרים":["מטפים זמינים","חומרים מסוכנים מאוחסנים ומסומנים"],"ציוד מגן ורווחה":["קסדה, נעליים ואפוד לכולם","מים, צל ושירותים","ערכת עזרה ראשונה"]};
+const TRAIN_TOPICS=["סיכונים באתר ובתפקיד","עבודה בגובה","נפילת חפצים מגובה","ציוד מגן אישי","ציוד הרמה ואיתות","חשמל","חפירות","אש וחומרים מסוכנים","עזרה ראשונה וחירום","נהלי האתר ותוכנית הבטיחות"];
+const SITEDOC=["תוכנית בטיחות","היתר בנייה","אישור הגשת הודעה למשרד העבודה","תסקיר ציוד הרמה","תוכנית הנדסית (פיגום / טפסות)","תוכנית הרמה","דוח בקר בטיחות","הצהרת בעל מקצוע מתאים (מדריך)","חוזה / הסכם עם המזמין","אחר"];
+const GOV=[["start","הודעה על פעולת בנייה חדשה ועל מינוי בעלי תפקידים","https://www.gov.il/he/service/notice-construction-activities-and-officials-on-the-site","מבצע הבנייה, מיד עם התחלת העבודה. תקנה 6א, תוספת שנייה חלק א׳"],
+ ["replace","דיווח על החלפה ועדכון מינוי בעלי תפקידים באתר קיים","https://www.gov.il/he/service/notice-replacement-and-update-appointment-officials-existing-construction-site","מיד עם החלפת בקר, מנהל עבודה או מנהל אתר. תוספת שנייה חלק ג׳"],
+ ["foreman14","מינוי מנהל עבודה מחליף עד 14 ימים","https://www.gov.il/he/service/report-replacement-and-appointment-foreman","כשמנהל העבודה נעדר זמנית"],
+ ["foremanStop","הצהרת מנהל עבודה על הפסקת מינוי באתר","https://www.gov.il/he/service/cancel-appointing-manager-building-site","מנהל העבודה. העבודה נעצרת עד מינוי מחליף"],
+ ["end","דיווח על סיום פעולות בנייה באתר","https://www.gov.il/he/service/notice-completion-construction-activities","מבצע הבנייה, בסיום העבודה. תוספת שנייה חלק ב׳"],
+ ["accident","דיווח על תאונת עבודה","https://www.gov.il/he/service/report-of-a-work-accident","המעסיק, אחרי תאונה שמחייבת דיווח"],
+ ["trustee","מינוי או החלפת נאמן בטיחות","https://www.gov.il/he/service/appointment-of-workplace-safety-trustees","כשמונה נאמן בטיחות"]];
+const SEVN={1:"נמוך",2:"בינוני",3:"גבוה",4:"מיידי"};
+const DUE=[["now","מיידי",0],["today","היום",0],["48","תוך 48 שעות",2],["week","תוך שבוע",7]];
+
+/* ================= the forms (each one a record type in the general logbook) ================= */
+const FORMS={
+ brief:{t:"תדריך בוקר",ic:"🗣",who:"מנהל עבודה",to:["foreman","siteManager"],basis:"תיעוד הדרכה באתר לפי תוכנית הבטיחות (תוספת שלישית, פרק ה׳). בשפה שהעובד מבין (תקנות מסירת מידע והדרכת עובדים).",
+  fields:[{k:"cond",t:"multi",l:"תנאי היום",o:CONDS},{k:"works",t:"works",l:"העבודות היום"},{k:"permits",t:"multi",l:"היתרים שנחתמו להיום",o:PERMITS},{k:"pre",t:"tri",l:"בדיקות לפני תחילת העבודה",o:PRECHECKS,bad:"hazard"},{k:"lang",t:"multi",l:"שפות התדריך",o:LANGS.slice(0,6)},{k:"att",t:"att",l:"נוכחות וחתימות"},{k:"note",t:"note",l:"נקודה נוספת (לא חובה)"}]},
+ machines:{t:"בדיקה יומית של מכונות",ic:"⚙",who:"מנהל עבודה",to:["siteManager"],basis:"<b>תקנה 142א</b>: מנהל העבודה בודק לפחות פעם ביום את החלקים המסוכנים במכונות ורושם בפנקס הכללי.",
+  fields:[{k:"eq",t:"equip",l:"הציוד באתר היום",bad:"hazard"},{k:"sig",t:"sig",l:"חתימת מנהל העבודה"},{k:"note",t:"note",l:"הערה (לא חובה)"}]},
+ formwork:{t:"בדיקת טפסות לפני יציקה",ic:"▦",who:"מנהל עבודה",to:["siteManager","controller"],basis:"<b>תקנה 84(ב)</b>: בדיקת הטפסות לפני יציקה ורישום התוצאות בפנקס הכללי.",
+  fields:[{k:"loc",t:"loc",l:"מיקום היציקה"},{k:"el",t:"multi",l:"רכיב",o:["תקרה","קיר","עמוד","קורה","מדרגות","יסוד"]},{k:"chk",t:"tri",l:"בדיקות",o:["תמיכות לפי התוכנית ההנדסית","יציבות ופלס","משטחי עבודה ומעקות","דרכי גישה ומילוט","מיקום המשאבה והצינור"],bad:"hazard"},{k:"res",t:"one",l:"תוצאה",o:["מאושר ליציקה","לא מאושר"],badv:"לא מאושר"},{k:"sig",t:"sig",l:"חתימת מנהל העבודה"},{k:"note",t:"note",l:"הערה (לא חובה)"}]},
+ hazard:{t:"דיווח על מפגע",ic:"⚠",who:"ממונה בטיחות או כל עובד",to:["foreman","siteManager"],basis:"<b>תקנה 5א(א)(1)</b>: הממונה על הבטיחות מדווח על מפגעים והפרות למנהל העבודה ולמנהל האתר בסמוך לאיתור, ולא יאוחר מ־48 שעות, ומצרף לפנקס.",
+  fields:[{k:"photos",t:"photos",l:"צילום"},{k:"cat",t:"one",l:"תחום",o:Object.keys(HAZCAT)},{k:"item",t:"hazitem",l:"מה המפגע"},{k:"loc",t:"loc",l:"מיקום"},{k:"sev",t:"one",l:"חומרה",o:["מיידי","גבוה","בינוני","נמוך"],badv:"מיידי"},{k:"owner",t:"role",l:"אחראי לטיפול"},{k:"due",t:"due",l:"לטפל"},{k:"note",t:"note",l:"פירוט קצר (לא חובה)"}]},
+ stop:{t:"הוראת הפסקת עבודה",ic:"✋",who:"ממונה בטיחות",to:["foreman","siteManager","contractor","client"],gov:"https://www.gov.il/he/departments/topics/safety-and-health-new/govil-landing-page",govT:"דיווח למפקח העבודה האזורי בטופס המקוון",basis:"<b>תקנה 5א(א)(4) ותוספת ראשונה</b>: ממונה שהורה על הפסקת עבודה מדווח מיד לבעלי התפקידים ולמפקח העבודה האזורי בטופס מקוון.",
+  fields:[{k:"loc",t:"loc",l:"איפה נעצרה העבודה"},{k:"why",t:"multi",l:"סיבה",o:Object.keys(HAZCAT)},{k:"photos",t:"photos",l:"צילום"},{k:"sig",t:"sig",l:"חתימת הממונה"},{k:"note",t:"note",l:"פירוט קצר"}]},
+ controller:{t:"דוח ביקור בקר בטיחות",ic:"🔍",who:"בקר בטיחות",to:["client","contractor"],basis:"<b>תקנה 2א</b>: הבקר מבקר לפחות בשלבי חפירה, ביסוס, שלד וגמר, ולפחות פעם בשלושה חודשים. מדווח בכתב למזמין ולקבלן תוך 48 שעות, ומתריע מיד על סיכון שאינו קביל.",
+  fields:[{k:"stage",t:"one",l:"שלב",o:["חפירות","ביסוס","שלד","גמר","ביקור תקופתי"]},{k:"topics",t:"multi",l:"מה נבדק",o:["יישום תוכנית הבטיחות","עבודה בגובה","פיגומים","ציוד הרמה","חשמל","חפירות","הדרכות","סדר וגישה"]},{k:"unacc",t:"one",l:"נמצא סיכון שאינו קביל?",o:["לא","כן"],badv:"כן"},{k:"photos",t:"photos",l:"צילומים"},{k:"sig",t:"sig",l:"חתימת הבקר"},{k:"note",t:"note",l:"ממצאים עיקריים"}]},
+ m30:{t:"דוח 30 יום: מענים והדרכות",ic:"📅",who:"מנהל אתר (או בקר)",to:["contractor","client"],basis:"<b>תקנות 2א(ב)(3) ו־2ב(ב)(4)</b>: אחת ל־30 יום לפחות, דיווח בכתב על יישום המענים לסיכונים ועל קיום ההדרכות.",
+  fields:[{k:"auto",t:"auto30",l:"סיכום אוטומטי מהפנקס"},{k:"resp",t:"one",l:"המענים לסיכונים מיושמים?",o:["כן","חלקית","לא"],badv:"לא"},{k:"train",t:"one",l:"ההדרכות מתקיימות?",o:["כן","חלקית","לא"],badv:"לא"},{k:"sig",t:"sig",l:"חתימה"},{k:"note",t:"note",l:"הערה (לא חובה)"}]},
+ training:{t:"הדרכת עובדים",ic:"🎓",who:"בעל מקצוע מתאים",to:["foreman","siteManager"],basis:"<b>תקנות ארגון הפיקוח (מסירת מידע והדרכת עובדים)</b>: הדרכה בשפה שהעובד מבין, רישום בפנקס ההדרכה עם מספר מזהה של כל משתתף, והצהרת בעל המקצוע המתאים. עובד זר בבנייה: 8 שעות הדרכה לפחות בתוך חודש מכניסתו לישראל.",
+  fields:[{k:"kind",t:"one",l:"סוג ההדרכה",o:["עובד חדש","הדרכה תקופתית","עובד זר: 8 שעות","נושא מסוים"]},{k:"topics",t:"multi",l:"נושאים",o:TRAIN_TOPICS},{k:"lang",t:"multi",l:"שפה",o:LANGS.slice(0,6)},{k:"decl",t:"one",l:"המדריך חתם על הצהרת בעל מקצוע מתאים?",o:["כן, מצורפת לתיק האתר","לא"],badv:"לא"},{k:"att",t:"att",l:"משתתפים וחתימות"},{k:"files",t:"files",l:"מצגת או חומר ההדרכה"},{k:"note",t:"note",l:"שם המדריך והערה"}]},
+ survey:{t:"סיור בטיחות",ic:"✔",who:"ממונה בטיחות / מנהל עבודה",to:["foreman","siteManager"],basis:"סיור לפי תוכנית הבטיחות. כל ליקוי נפתח כמפגע ומועבר למנהל העבודה ולמנהל האתר (תקנה 5א).",
+  fields:[{k:"chk",t:"survey",l:"בדיקות לפי אזור",bad:"hazard"},{k:"sig",t:"sig",l:"חתימה"},{k:"note",t:"note",l:"הערה (לא חובה)"}]},
+ event:{t:"תאונה או כמעט־תאונה",ic:"🚑",who:"מנהל עבודה",to:["siteManager","safety","contractor","controller"],gov:"https://www.gov.il/he/service/report-of-a-work-accident",govT:"דיווח על תאונת עבודה (טופס רשמי)",basis:"תאונה שמחייבת דיווח מדווחת בטופס המקוון של משרד העבודה. כאן נשמר התיעוד באתר והלקחים.",
+  fields:[{k:"kind",t:"one",l:"מה קרה",o:["כמעט־תאונה","פגיעה קלה","פגיעה עם היעדרות","פגיעה קשה","נזק לרכוש"],badv:"פגיעה קשה"},{k:"cause",t:"one",l:"סוג",o:["נפילה מגובה","נפילת חפץ","פגיעת כלי או רכב","התחשמלות","קריסה","מכונה","החלקה","אחר"]},{k:"loc",t:"loc",l:"מיקום"},{k:"photos",t:"photos",l:"צילומים"},{k:"note",t:"note",l:"תיאור קצר ולקח"}]}
+};
+
+/* ================= focus: the three leading fatal risks ================= */
+const FOCUS=[
+ {k:"fHeight",ic:"🪜",t:"עבודה בגובה",hcat:"עבודה בגובה",cats:["עבודה בגובה","פיגומים"],risks:["height","scaff","edges","forms","mewp"],
+  why:"הגורם המוביל להרוגים בענף הבנייה: נפילה משולי תקרה, מפיגום, לפתח או לפיר.",
+  chk:["כל העובדים בגובה עם רתמה מחוברת לנקודת עיגון","מעקה, מעקה ביניים ולוח רגל בשולי תקרות ומרפסות","פתחים ברצפה מכוסים בכיסוי מקובע ומסומן","פירי מעליות חסומים בכל קומה","פיגומים עם כרטיס בדיקה בתוקף, משטח מלא ומעקה","סולמות תקינים ומקובעים","לכל עובד בגובה יש אישור עבודה בגובה בתוקף"],
+  basis:"<b>תקנות הבטיחות בעבודה (עבודה בגובה)</b> ו<b>תקנות עבודות בנייה</b>: קודם מונעים נפילה (מעקה, כיסוי, משטח), ורק אחר כך בולמים אותה (רתמה). עובד בגובה חייב אישור עבודה בגובה בתוקף."},
+ {k:"fObjects",ic:"⛑",t:"נפילת חפצים מגובה",hcat:"נפילת חפצים",cats:["נפילת חפצים","ציוד הרמה"],risks:["fallobj","tower","mobile","truck","hoist"],
+  why:"חומרים, כלים ומטענים מורמים שנופלים על עובדים ועל עוברי אורח.",
+  chk:["לוחות רגל בפיגומים ובשולי התקרות","חומרים בקומות מקובעים ורחוקים מהשוליים","פסולת יורדת בשרוול או במכל, לא נזרקת מגובה","רשת או סוכך מגן מעל מעברים, כניסות ומדרכה","אזור ההרמה מגודר, ואף אחד לא מתחת למטען","כלים בעבודה בגובה קשורים","כל מי שבאתר חובש קסדה, כולל מבקרים"],
+  basis:"<b>תקנות עבודות בנייה</b> ו<b>תקנות ציוד מגן אישי</b>: הגנה מפני חפצים נופלים, איסור הפלת חומרים מגובה, וקסדת מגן לכל מי שנמצא באתר."},
+ {k:"fElec",ic:"⚡",t:"חשמל",hcat:"חשמל",cats:["חשמל"],risks:["elec","lines"],
+  why:"התחשמלות מלוח זמני, מכבל פגום, או ממגע של כלי הרמה בקו מתח.",
+  chk:["לוח החשמל הזמני סגור, נעול ומסומן","מפסק פחת בלוח, ונבדק בלחצן הבדיקה","כבלים תקינים, מוגבהים או מוגנים מדריכה ומים","אין חיבורים מאולתרים ותקעים פגומים","כלים חשמליים תקינים ומבודדים","מרחק מקווי מתח מסומן לכל כלי הרמה","הלוח הותקן ונבדק בידי חשמלאי מוסמך"],
+  basis:"<b>תקנות החשמל</b> ו<b>תקנות עבודות בנייה</b>: לוח זמני מותקן ונבדק בידי חשמלאי מוסמך. עבודה ליד קו חשמל מחייבת שמירת מרחק ותיאום עם חברת החשמל."}];
+const FK=Object.fromEntries(FOCUS.map(f=>[f.k,f]));
+const FOCUS_RISKS=new Set(FOCUS.flatMap(f=>f.risks.slice(0,f.k==="fObjects"?1:f.risks.length)));
+FOCUS.forEach(f=>{FORMS[f.k]={t:"מיקוד: "+f.t,ic:f.ic,who:"מנהל עבודה / ממונה בטיחות",to:["foreman","siteManager"],hcat:f.hcat,basis:f.basis+" כל ✗ נפתח כמפגע ונשלח למנהל העבודה ולמנהל האתר (תקנה 5א).",
+  fields:[{k:"chk",t:"tri",l:"בדיקה מהירה",o:f.chk,bad:"hazard"},{k:"photos",t:"photos",l:"צילום (לא חובה)"},{k:"sig",t:"sig",l:"חתימה"},{k:"note",t:"note",l:"הערה (לא חובה)"}]}});
+const focusState=f=>{const H=recs("hazard").filter(r=>!r.fixed&&f.cats.includes(r.data.cat)), last=lastOf(f.k);
+  return {H,last,today:!!last&&last.date===today(),late:H.some(r=>r.due&&dayDiff(r.due)<0)}};
+let PRECAT="";
+const HOME_FORMS=["brief","machines","hazard","formwork","training","survey","controller","m30","stop","event"];
+
+/* ================= storage: IndexedDB on this device ================= */
+let MEM={}, IDB=null, PERSIST=true;
+const KEYS=["settings","workers","records","equip","sitedocs","risks","meta"];
+const openDb=()=>new Promise(res=>{try{const r=indexedDB.open("kablan-safety",2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv");if(!d.objectStoreNames.contains("files"))d.createObjectStore("files")};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(st,mode)=>IDB.transaction(st,mode).objectStore(st);
+const idbGet=(st,k)=>new Promise(res=>{try{const q=tx(st).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)}catch(e){res(undefined)}});
+const put=k=>{if(!IDB) return; try{tx("kv","readwrite").put(MEM[k],k)}catch(e){PERSIST=false}};
+const FILES={}; // memory cache / fallback
+async function putFile(f){FILES[f.id]=f; if(IDB) try{tx("files","readwrite").put(f,f.id)}catch(e){}}
+async function getFile(id){if(FILES[id]) return FILES[id]; const f=IDB?await idbGet("files",id):null; if(f) FILES[id]=f; return f}
+function delFile(id){delete FILES[id]; if(IDB) try{tx("files","readwrite").delete(id)}catch(e){}}
+const S=()=>MEM.settings||(MEM.settings={});
+const R=role=>(S().roles||{})[role]||{};
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const addDays=(iso,n)=>{const [y,m,d]=iso.split("-").map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+const dayDiff=iso=>{if(!iso) return 0;const [y,m,d]=iso.split("-").map(Number);const t=new Date();return Math.round((new Date(y,m-1,d)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const hd=iso=>{if(!iso) return "";const [y,m,d]=iso.split("-");return `${+d}.${+m}.${y}`};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const waNum=p=>{let n=String(p||"").replace(/\D/g,"");if(n.startsWith("0"))n="972"+n.slice(1);return n.length>=11?n:""};
+const wa=(text,phone)=>"https://wa.me/"+(waNum(phone)||"")+"?text="+encodeURIComponent(text);
+function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+const certState=c=>{if(!c.exp) return "ok";const d=dayDiff(c.exp);return d<0?"exp":d<=30?"soon":"ok"};
+const lvOf=sc=>sc>=12?"c":sc>=8?"h":sc>=4?"m":"l";
+const recs=type=>(MEM.records||[]).filter(r=>!type||r.type===type);
+const lastOf=type=>recs(type)[0];
+const IN_ARTIFACT=!!(window.claude&&window.claude.use);
+async function shrink(file,max=1200){try{const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.62)}catch(e){return await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r("");fr.readAsDataURL(file)})}}
+const chipR=(name,val,on,label,cls="")=>`<label class="chip ${cls}"><input type="radio" name="${name}" value="${esc(val)}" ${on?"checked":""}><span>${esc(label)}</span></label>`;
+const chipC=(name,val,on,label)=>`<label class="chip"><input type="checkbox" name="${name}" value="${esc(val)}" ${on?"checked":""}><span>${esc(label)}</span></label>`;
+const triH=(name,v,na)=>`<div class="tri"><label class="o"><input type="radio" name="${name}" value="ok" ${v==="ok"?"checked":""}><span aria-label="תקין">✓</span></label><label class="x"><input type="radio" name="${name}" value="bad" ${v==="bad"?"checked":""}><span aria-label="ליקוי">✗</span></label>${na?`<label class="n"><input type="radio" name="${name}" value="na" ${v==="na"?"checked":""}><span aria-label="לא רלוונטי">–</span></label>`:""}</div>`;
+const ext=n=>(String(n).split(".").pop()||"").slice(0,4).toUpperCase();
+
+/* save or open a file: downloads capability inside Claude, a normal download elsewhere */
+async function saveOut(name,data,mime){
+  name=String(name).replace(/[:\\/*?"<>|]+/g," -").replace(/\s+/g," ").trim();
+  try{ if(IN_ARTIFACT){const dl=await window.claude.use("downloads"); if(!dl){toast("הורדת קבצים לא זמינה כאן");return false} await dl.save({filename:name,data}); toast("✓ נשמר"); return true}
+    const b=data instanceof Blob?data:new Blob([data],{type:mime||"text/html"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); return true
+  }catch(e){toast(e&&e.code==="declined"?"בוטל":"לא הצליח"); return false}
+}
+async function openFile(id){const f=await getFile(id); if(!f) return toast("הקובץ לא נמצא");
+  if(!IN_ARTIFACT){const u=URL.createObjectURL(f.blob); const a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; document.body.appendChild(a); a.click(); a.remove(); return}
+  saveOut(f.name,f.blob)}
+async function shareFile(id,text){const f=await getFile(id); if(!f) return;
+  const file=new File([f.blob],f.name,{type:f.type||"application/octet-stream"});
+  if(!IN_ARTIFACT&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text||f.name});return}catch(e){if(e.name==="AbortError")return}}
+  toast("כאן הקובץ יורד למכשיר. מצרפים אותו בווטסאפ. באפליקציה המותקנת השיתוף ישיר"); await saveOut(f.name,f.blob); }
+
+/* ================= legal readiness ================= */
+function readiness(){
+  const s=S(), t=today(), ws=MEM.workers||[], eq=MEM.equip||[], docs=MEM.sitedocs||[];
+  const hasDoc=c=>docs.some(d=>d.cat===c);
+  const H=recs("hazard").filter(r=>!r.fixed);
+  const items=[
+   ["הודעה על התחלת עבודה ומינוי בעלי תפקידים הוגשה ואישור ההגשה בפנקס","תקנה 6א",recs("gov").some(r=>r.data.sub==="start")],
+   [s.many?"תכנית לניהול הבטיחות (50 עובדים ומעלה) בתיק האתר":"תוכנית ארגון בטיחות לאתר (תקנה 166) בתיק האתר","תקנות 1א, 166",hasDoc("תוכנית בטיחות")],
+   ["מנהל עבודה רשום מונה (שם ומספר במרשם)","תקנה 2",!!(R("foreman").name&&R("foreman").reg)],
+   ["בקר בטיחות מונה","תקנה 1א",!!R("controller").name],
+   ...(s.big?[["מנהל אתר מונה (אתר 15,000 מ״ר ומעלה)","תקנה 2(א)(2)",!!R("siteManager").name]]:[]),
+   ...(eq.length?[["בדיקה יומית של מכונות נרשמה היום","תקנה 142א",recs("machines").some(r=>r.date===t)],["תסקירים בתוקף לכל ציוד ההרמה","פקודת הבטיחות",eq.every(e=>!e.exp||dayDiff(e.exp)>=0)]]:[]),
+   ["אין מפגעים בדרגת חומרה מיידית פתוחים","תקנה 5א",!H.some(r=>r.data.sev==="מיידי")],
+   ["אין מפגעים פתוחים שעבר מועד הטיפול שלהם","תקנה 5א",!H.some(r=>r.due&&dayDiff(r.due)<0)],
+   ["ביקור בקר בטיחות ב־3 החודשים האחרונים","תקנה 2א",recs("controller").some(r=>dayDiff(r.date)>=-92)],
+   ["דוח 30 יום על מענים והדרכות","תקנות 2א(ב)(3), 2ב(ב)(4)",recs("m30").some(r=>dayDiff(r.date)>=-31)],
+   ["לכל העובדים הדרכה ב־12 החודשים האחרונים","מסירת מידע והדרכת עובדים",ws.length>0&&ws.every(w=>lastTraining(w)&&dayDiff(lastTraining(w))>=-365)],
+   ...(ws.some(w=>w.foreign)?[["עובדים זרים: 8 שעות הדרכה בתוך חודש מהכניסה","מסירת מידע והדרכת עובדים",ws.filter(w=>w.foreign).every(w=>w.f8||(w.entry&&dayDiff(w.entry)>-30))]]:[]),
+   ["אישורי עבודה בגובה ותעודות בתוקף","תקנות עבודה בגובה",ws.length>0&&!ws.some(w=>(w.certs||[]).some(c=>certState(c)==="exp"))],
+   ["בדיקת מיקוד בשבוע האחרון: עבודה בגובה, נפילת חפצים וחשמל","מומלץ",FOCUS.every(f=>recs(f.k).some(r=>dayDiff(r.date)>=-7))],
+   ["תדריך בוקר היום","מומלץ",recs("brief").some(r=>r.date===t)]];
+  return {items,score:Math.round(100*items.filter(x=>x[2]).length/items.length)};
+}
+function lastTraining(w){const r=recs("training").find(r=>(r.data.att||[]).some(a=>a.w===w.id)); return r?r.date:(w.lastTrain||"")}
+
+/* ================= views ================= */
+const V={}; let VIEW="home", ARG=null, DRAFT=null;
+function header(title,sub,back){$("#top").innerHTML=(back?`<button class="back" aria-label="חזרה" data-go="${back}">→</button>`:`<img src="logo.svg" alt="התאחדות הקבלנים בוני הארץ">`)+`<div><h1>${esc(title)}</h1><small>${esc(sub||S().site||"האתר שלי")}</small></div>`}
+
+V.home=()=>{
+  header("הבטיחות באתר",S().site?`${S().site} · ${hd(today())}`:"התאחדות הקבלנים בוני הארץ");
+  const Rd=readiness(), t=today(), miss=Rd.items.filter(x=>!x[2]);
+  const C=2*Math.PI*48, off=C*(1-Rd.score/100), col=Rd.score>=80?"#5fd38a":Rd.score>=50?"#ffd339":"#ff6b6b";
+  const openH=recs("hazard").filter(r=>!r.fixed);
+  const duties=[
+    ["🗣","תדריך בוקר",recs("brief").some(r=>r.date===t)?"בוצע היום":"עוד לא בוצע היום","#new/brief",recs("brief").some(r=>r.date===t)],
+    ...((MEM.equip||[]).length?[["⚙","בדיקה יומית של מכונות",recs("machines").some(r=>r.date===t)?"נרשמה היום":"חובה לרשום היום (תקנה 142א)","#new/machines",recs("machines").some(r=>r.date===t)]]:[]),
+    ["⚠","מפגעים פתוחים",openH.length?`${openH.length===1?"מפגע פתוח אחד":openH.length+" פתוחים"}${openH.some(r=>r.due&&dayDiff(r.due)<0)?", חלקם באיחור":""}`:"אין","#hazards",!openH.length],
+    ["🎫","תעודות ותסקירים",expCount()?`${expCount()} פגו או פגים בחודש`:"הכול בתוקף","#workers",!expCount()]];
+  return `${MEM.meta&&MEM.meta.demo?`<div class="demo"><span>מוצגים נתוני דוגמה.</span><button class="btn s" data-act="clearDemo">להתחיל נקי</button></div>`:""}
+  ${PERSIST?"":`<div class="banner">בתצוגה הזו הנתונים לא נשמרים. גבו מתוך "עוד ← גיבוי".</div>`}
+  <section class="board" aria-label="מוכנות לביקור מפקח">
+    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle cx="60" cy="60" r="48" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${Rd.score}%</b></div>
+    <div><h2>עמידה בדרישות התקנות</h2><p>${miss.length?`חסרים ${miss.length} מתוך ${Rd.items.length}. הבא: ${esc(miss[0][0])}.`:"הכול מסודר לביקור מפקח."}</p><a class="btn y s" href="#ready" style="margin-top:8px">פירוט ודוח</a></div>
+  </section>
+  <h3>מיקוד: 3 הסיכונים העיקריים</h3>
+  <div class="focus">${FOCUS.map(f=>{const st=focusState(f), ok=st.today&&!st.H.length;
+    return `<a class="ft${ok?" ok":st.late||st.H.length?" bad":""}" href="#focus/${f.k}"><i aria-hidden="true">${f.ic}</i><b>${esc(f.t)}</b><span>${st.H.length===1?"מפגע פתוח אחד":st.H.length?`${st.H.length} מפגעים פתוחים`:"אין מפגעים פתוחים"}</span><span>${st.today?"✓ נבדק היום":st.last?"נבדק "+hd(st.last.date):"עוד לא נבדק"}</span></a>`}).join("")}</div>
+  <h3>היום באתר</h3>
+  <div class="list">${duties.map(([i,t2,s2,h,ok])=>`<a class="duty" href="${h}" style="--c:${ok?"var(--grn)":"var(--red)"}"><i aria-hidden="true">${i}</i><span><b>${t2}</b><span>${s2}</span></span><span class="pill ${ok?"p-grn":"p-red"}">${ok?"✓":"לטיפול"}</span></a>`).join("")}</div>
+  <h3>רישום חדש בפנקס</h3>
+  <div class="forms">${HOME_FORMS.map(k=>`<a href="#new/${k}"><b>${FORMS[k].ic} ${FORMS[k].t}</b><span>${esc(FORMS[k].who)}</span></a>`).join("")}</div>
+  <a class="btn g full" href="#gov">🏛 הודעות למשרד העבודה (טפסים רשמיים)</a>`;
+};
+function expCount(){let n=0;(MEM.workers||[]).forEach(w=>(w.certs||[]).forEach(c=>{if(certState(c)!=="ok")n++}));(MEM.equip||[]).forEach(e=>{if(e.exp&&dayDiff(e.exp)<=30)n++});return n}
+
+/* ----- the general logbook ----- */
+let BF="all";
+V.book=()=>{
+  header("הפנקס הכללי",S().site);
+  const types=[...new Set(recs().map(r=>r.type))];
+  const L=recs().filter(r=>BF==="all"||r.type===BF);
+  return `<p class="mut" style="margin:0">כל הרישומים של האתר לפי סדר כרונולוגי. כולם נשמרים כאן ואפשר להפיק מהם דוח לביקור מפקח.</p>
+  <div class="seg" role="group" aria-label="סינון"><button type="button" data-bf="all" aria-pressed="${BF==="all"}">הכול (${recs().length})</button>${types.map(t=>`<button type="button" data-bf="${t}" aria-pressed="${BF===t}">${esc(t==="gov"?"הודעות רשמיות":FORMS[t].t)}</button>`).join("")}</div>
+  ${L.length?`<ul class="list">${L.slice(0,80).map(recRow).join("")}</ul>`:`<div class="empty">אין רישומים.</div>`}
+  <button class="btn g full" data-act="bookReport">ייצוא הפנקס לקובץ</button>`;
+};
+function recTitle(r){if(r.type==="gov") return (GOV.find(g=>g[0]===r.data.sub)||[])[1]||"הודעה רשמית"; if(r.type==="hazard") return r.data.item||"מפגע"; return FORMS[r.type].t}
+function recRow(r){
+  const bad=r.flag, f=r.type==="gov"?{ic:"🏛"}:FORMS[r.type];
+  const st=r.type==="hazard"?(r.fixed?`<span class="pill p-grn">טופל ${hd(r.fixed)}</span>`:`<span class="pill ${r.due&&dayDiff(r.due)<0?"p-red":"p-amb"}">${r.due&&dayDiff(r.due)<0?"באיחור":"פתוח"}</span>`):bad?`<span class="pill p-red">${esc(bad)}</span>`:"";
+  const sent=(r.sent||[]).length?`<span class="pill p-mut">נשלח ל־${r.sent.length}</span>`:"";
+  return `<li><a class="it ${r.type==="hazard"&&!r.fixed?"r":bad?"a":"n"}" href="#rec/${r.id}"><span><b>${f.ic} ${esc(recTitle(r))}</b><br><span class="sm">${hd(r.date)} ${esc(r.time||"")} · ${esc(r.by||"")}</span><br>${st} ${sent}</span>${r.thumb?`<img src="${r.thumb}" alt="">`:""}</a></li>`;
+}
+
+/* ----- generic form renderer ----- */
+function fieldHtml(f,d){
+  const v=d[f.k], nm="f-"+f.k;
+  if(f.t==="multi") return `<div><p class="fl">${f.l}</p><div class="chips">${f.o.map(o=>chipC(nm,o,(v||[]).includes(o),o)).join("")}</div></div>`;
+  if(f.t==="one") return `<div><p class="fl">${f.l}</p><div class="chips">${f.o.map(o=>chipR(nm,o,v===o,o,o===f.badv?"bad":"")).join("")}</div></div>`;
+  if(f.t==="tri") return `<div><p class="fl">${f.l}</p>${f.o.map((o,i)=>`<div class="chk"><span>${esc(o)}</span>${triH(nm+"-"+i,(v||{})[i])}</div>`).join("")}${f.bad?`<p class="sm" style="margin:6px 0 0">✗ נפתח אוטומטית כמפגע לטיפול.</p>`:""}</div>`;
+  if(f.t==="survey"){let k=0;return `<div>${Object.entries(SURVEY).map(([a,L])=>`<p class="fl" style="margin-top:8px">${esc(a)}</p>${L.map(q=>{const i=k++;return `<div class="chk"><span>${esc(q)}</span>${triH(nm+"-"+i,(v||{})[i],1)}</div>`}).join("")}`).join("")}<p class="sm" style="margin:6px 0 0">✗ נפתח אוטומטית כמפגע.</p></div>`}
+  if(f.t==="works"){const sel=v||[]; return `<div><p class="fl">${f.l}</p><div class="chips">${WORKS.map(w=>chipC(nm,w[0],sel.includes(w[0]),w[0])).join("")}</div>${sel.length?`<div class="law" style="margin-top:8px">${WORKS.filter(w=>sel.includes(w[0])).map(w=>`<div><b>${esc(w[0])}:</b> ${esc(w[2])}</div>`).join("")}</div>`:""}</div>`}
+  if(f.t==="equip"){const E=MEM.equip||[]; if(!E.length) return `<div class="law">אין ציוד ברשימה. <a href="#equip">הוספת ציוד</a></div>`; return `<div><p class="fl">${f.l}</p>${E.map(e=>`<div class="chk"><span>${esc(e.name)}<br><span class="sm">${esc(e.kind)}${e.exp?` · תסקיר עד ${hd(e.exp)}`:""}</span></span>${triH(nm+"-"+e.id,(v||{})[e.id],1)}</div>`).join("")}<p class="sm" style="margin:6px 0 0">✓ החלקים המסוכנים מגודרים ותקינים · ✗ ליקוי (נפתח כמפגע) · – לא בשימוש היום</p></div>`}
+  if(f.t==="loc"){const L=v||{}; const b=(S().buildings||"").split(",").map(x=>x.trim()).filter(Boolean), fl=+S().floors||0;
+    return `<div><p class="fl">${f.l}</p>${b.length>1?`<div class="chips" style="margin-bottom:6px">${b.map(x=>chipR(nm+"-b",x,L.b===x,"בניין "+x)).join("")}</div>`:""}
+     <div class="chips" style="margin-bottom:6px">${["-2","-1","0",...Array.from({length:fl},(_,i)=>String(i+1)),"גג"].map(x=>chipR(nm+"-f",x,L.f===x,x==="0"?"קרקע":x==="גג"?"גג":"קומה "+x)).join("")}</div>
+     <div class="chips">${AREAS.map(x=>chipR(nm+"-a",x,L.a===x,x)).join("")}</div></div>`}
+  if(f.t==="hazitem"){const c=d.cat; if(!c) return `<p class="sm">בחרו תחום כדי לראות את סוגי המפגעים.</p>`; return `<div><p class="fl">${f.l}</p><div class="chips">${HAZCAT[c].map(o=>chipR(nm,o,v===o,o)).join("")}</div></div>`}
+  if(f.t==="role") return `<div><p class="fl">${f.l}</p><div class="chips">${ROLES.filter(([k])=>R(k).name).map(([k,l])=>chipR(nm,k,v===k,`${l}: ${R(k).name}`)).join("")||'<span class="sm">הגדירו בעלי תפקידים בהגדרות</span>'}</div></div>`;
+  if(f.t==="due") return `<div><p class="fl">${f.l}</p><div class="chips">${DUE.map(([k,l])=>chipR(nm,k,v===k,l,k==="now"?"bad":"")).join("")}</div></div>`;
+  if(f.t==="photos") return `<div><p class="fl">${f.l}</p><div class="thumbs">${(v||[]).map(p=>`<img src="${p}" alt="">`).join("")}</div><label class="btn g s" style="cursor:pointer;margin-top:6px">📷 צילום<input type="file" accept="image/*" capture="environment" hidden data-photo="${f.k}"></label></div>`;
+  if(f.t==="files") return `<div><p class="fl">${f.l}</p>${(v||[]).map(id=>`<div class="sm">📎 ${esc((FILES[id]||{}).name||"קובץ")}</div>`).join("")}<label class="btn g s" style="cursor:pointer;margin-top:6px">📎 צירוף קובץ<input type="file" hidden data-files="${f.k}"></label></div>`;
+  if(f.t==="att"){const ws=MEM.workers||[], A=v||[]; return `<div><p class="fl">${f.l} (${A.length})</p>${ws.length?`<p class="sm" style="margin:0 0 6px">לחצו על שם כדי שהעובד יחתום.</p><div class="chips">${ws.map(w=>{const a=A.find(x=>x.w===w.id);return `<button type="button" class="btn s ${a?"ok":"g"}" data-act="sign" data-k="${f.k}" data-w="${w.id}">${a?"✓ ":""}${esc(w.name)}</button>`}).join("")}</div>`:`<p class="sm">אין עובדים ברשימה. <a href="#worker-new">הוספת עובד</a></p>`}<button type="button" class="btn g s" data-act="sign" data-k="${f.k}" data-w="" style="margin-top:8px">+ עובד שלא ברשימה</button></div>`}
+  if(f.t==="sig") return `<div><p class="fl">${f.l}</p>${v?`<img class="sigimg" src="${v}" alt="חתימה"> `:""}<button type="button" class="btn s ${v?"ok":"g"}" data-act="sign1" data-k="${f.k}">${v?"✓ נחתם · חתימה מחדש":"✍ חתימה"}</button></div>`;
+  if(f.t==="auto30") return `<div class="law">${auto30Html()}</div>`;
+  if(f.t==="note") return `<label class="f">${f.l}<textarea id="${nm}" rows="2">${esc(v||"")}</textarea></label>`;
+  return "";
+}
+function auto30Html(){const since=r=>dayDiff(r.date)>=-30; const R30=recs().filter(since);
+  const c=t=>R30.filter(r=>r.type===t).length, H=R30.filter(r=>r.type==="hazard");
+  return `<b>30 הימים האחרונים:</b> ${c("brief")} תדריכים · ${c("training")} הדרכות (${R30.filter(r=>r.type==="training").reduce((s,r)=>s+(r.data.att||[]).length,0)} משתתפים) · ${c("survey")} סיורים · ${H.length} מפגעים דווחו, ${H.filter(r=>r.fixed).length} טופלו · ${c("machines")} בדיקות מכונות`}
+V.new=type=>{
+  const F=FORMS[type]; if(!F) return V.home();
+  if(!DRAFT||DRAFT.type!==type) DRAFT={id:uid(),type,date:today(),time:nowT(),by:"",data:{}};
+  const d=DRAFT.data; if(type==="hazard"&&!d.due) d.due="48"; if(type==="hazard"&&PRECAT&&!d.cat){d.cat=PRECAT} PRECAT="";
+  header(F.t,hd(today()),"home");
+  return `<div class="law">${F.basis}</div>
+  <form id="ff" class="card" style="gap:16px">${F.fields.map(f=>fieldHtml(f,d)).join("")}
+   <label class="f">ממלא הטופס<select id="f-by">${ROLES.filter(([k])=>R(k).name).map(([k,l])=>`<option value="${esc(R(k).name)} (${l})" ${DRAFT.by.startsWith(R(k).name)?"selected":""}>${esc(R(k).name)} · ${l}</option>`).join("")}<option value="אחר">אחר</option></select></label>
+   <button class="btn y full" type="submit">שמירה בפנקס</button></form>`;
+};
+function readForm(){const f=$("#ff"); if(!f||!DRAFT) return; const F=FORMS[DRAFT.type], d=DRAFT.data;
+  F.fields.forEach(x=>{const nm="f-"+x.k;
+    if(x.t==="multi"||x.t==="works") d[x.k]=[...f.querySelectorAll(`[name="${nm}"]:checked`)].map(i=>i.value);
+    else if(["one","hazitem","role","due"].includes(x.t)){const r=f.querySelector(`[name="${nm}"]:checked`); if(r) d[x.k]=r.value}
+    else if(x.t==="tri"||x.t==="survey"||x.t==="equip"){const o=d[x.k]||{}; f.querySelectorAll(`input[name^="${nm}-"]:checked`).forEach(r=>o[r.name.slice(nm.length+1)]=r.value); d[x.k]=o}
+    else if(x.t==="loc"){const o={}; ["b","f","a"].forEach(z=>{const r=f.querySelector(`[name="${nm}-${z}"]:checked`); if(r) o[z]=r.value}); d[x.k]=o}
+    else if(x.t==="note"){const t=$("#"+nm); if(t) d[x.k]=t.value}});
+  const by=$("#f-by"); if(by) DRAFT.by=by.value;}
+const locTxt=L=>L?[L.b&&("בניין "+L.b),L.f&&(L.f==="0"?"קרקע":L.f==="גג"?"גג":"קומה "+L.f),L.a].filter(Boolean).join(", "):"";
+function saveDraft(){
+  readForm(); const r=DRAFT, F=FORMS[r.type], d=r.data;
+  if(r.type==="hazard"&&!d.item){toast("בחרו מה המפגע");return}
+  if(r.type==="hazard"){const k=(DUE.find(x=>x[0]===d.due)||DUE[2])[2]; r.due=addDays(r.date,k); r.thumb=(d.photos||[])[0]||""}
+  if(d.photos&&d.photos.length&&!r.thumb) r.thumb=d.photos[0];
+  F.fields.forEach(x=>{if(x.badv&&d[x.k]===x.badv) r.flag=d[x.k]});
+  // ✗ in check lists opens hazards automatically
+  const opened=[];
+  F.fields.filter(x=>x.bad).forEach(x=>{const o=d[x.k]||{};
+    Object.entries(o).filter(([,v])=>v==="bad").forEach(([i])=>{let item, cat=F.hcat||"אחר";
+      if(x.t==="tri") item=x.o[+i]; else if(x.t==="equip"){const e=(MEM.equip||[]).find(e=>e.id===i); item=(e?e.name:"ציוד")+": חלק מסוכן לא תקין"; cat="מכונות"} else {let k=0; for(const [a,L] of Object.entries(SURVEY)) for(const q of L){if(String(k)===i){item=q;cat=a} k++}}
+      opened.push({id:uid(),type:"hazard",date:r.date,time:r.time,by:r.by,data:{cat,item:item+" – לא תקין",loc:{},sev:"גבוה",due:"48",note:`נפתח מ${F.t}`},due:addDays(r.date,2),src:r.id})})});
+  if(opened.length) r.flag=r.flag||`${opened.length} ליקויים`;
+  if(r.type==="training") (d.att||[]).forEach(a=>{const w=(MEM.workers||[]).find(w=>w.id===a.w); if(w){w.lastTrain=r.date; if(d.kind==="עובד זר: 8 שעות") w.f8=r.date}}), put("workers");
+  MEM.records=[r,...opened,...(MEM.records||[])]; put("records");
+  toast(opened.length?`✓ נשמר. נפתחו ${opened.length} מפגעים`:"✓ נשמר בפנקס"); DRAFT=null; go("rec/"+r.id);
+}
+
+/* ----- one record: details + sharing as the regulation requires ----- */
+V.rec=id=>{
+  const r=recs().find(x=>x.id===id); if(!r) return V.book();
+  const F=r.type==="gov"?null:FORMS[r.type]; header(recTitle(r),`${hd(r.date)} ${r.time||""}`,r.type==="hazard"?"hazards":"book");
+  const d=r.data;
+  const rows=F?F.fields.map(f=>{const v=d[f.k]; let out="";
+    if(f.t==="multi"||f.t==="works") out=(v||[]).join(", ");
+    else if(["one","hazitem","due"].includes(f.t)) out=f.t==="due"?((DUE.find(x=>x[0]===v)||[])[1]||""):v;
+    else if(f.t==="role") out=v?`${RN[v]}: ${R(v).name||""}`:"";
+    else if(f.t==="loc") out=locTxt(v);
+    else if(f.t==="tri"||f.t==="survey"||f.t==="equip"){const o=v||{}, b=Object.values(o).filter(x=>x==="bad").length, ok=Object.values(o).filter(x=>x==="ok").length; out=`${ok} תקין · ${b} ליקוי`}
+    else if(f.t==="att") out=(v||[]).length?`${(v||[]).length} חתמו`:"";
+    else if(f.t==="sig") out=v?"נחתם":"";
+    else if(f.t==="note") out=v; else if(f.t==="files") out=(v||[]).length?`${v.length} קבצים`:"";
+    return out?`<dt>${f.l}</dt><dd>${esc(out)}</dd>`:""}).join(""):`<dt>הוגש</dt><dd>${hd(d.filed)}</dd>${d.ref?`<dt>אסמכתא</dt><dd>${esc(d.ref)}</dd>`:""}`;
+  const photos=(d.photos||[]).concat(r.after?[r.after]:[]);
+  const to=F?F.to:["contractor"];
+  return `<div class="card">${photos.length?`<div class="thumbs">${photos.map(p=>`<img src="${p}" alt="">`).join("")}</div>`:""}
+   <dl class="kv">${rows}<dt>ממלא</dt><dd>${esc(r.by||"—")}</dd></dl>
+   ${(d.att||[]).length?`<div>${d.att.map(a=>`<div class="row sp sm" style="border-top:1px solid var(--line);padding:4px 0"><span>${esc(a.name)} · ${esc(a.t)}</span>${a.sig?`<img class="sigimg" src="${a.sig}" alt="חתימה">`:""}</div>`).join("")}</div>`:""}
+   ${(d.files||r.files||[]).map(fid=>`<button class="btn g s" data-act="openFile" data-id="${fid}">📎 ${esc((FILES[fid]||{}).name||"קובץ מצורף")}</button>`).join("")}
+   ${r.type==="hazard"?(r.fixed?`<span class="pill p-grn">טופל ${hd(r.fixed)}</span><button class="btn g s" data-act="reopen" data-id="${r.id}">פתיחה מחדש</button>`:`<p style="margin:0"><span class="pill ${r.due&&dayDiff(r.due)<0?"p-red":"p-amb"}">לטפל עד ${hd(r.due)}</span></p><label class="btn g" style="cursor:pointer">📷 צילום אחרי התיקון<input type="file" accept="image/*" capture="environment" hidden data-after="${r.id}"></label><button class="btn ok" data-act="fix" data-id="${r.id}">✓ טופל</button>`):""}
+  </div>
+  ${F&&F.gov?`<div class="card"><h3>חובה גם בטופס הרשמי</h3><p class="mut" style="margin:0">${esc(F.govT)}. הטופס הרשמי לא משוכפל כאן. אחרי ההגשה שמרו את האישור בפנקס.</p><a class="btn" href="${F.gov}" target="_blank" rel="noopener">🏛 לטופס במשרד העבודה</a><a class="btn g s" href="#gov">שמירת אישור ההגשה</a></div>`:""}
+  <div class="card share"><h3>העברה לפי התקנה</h3>${F?`<p class="sm" style="margin:0">${esc(F.t)}: למי חובה להעביר</p>`:""}
+   ${to.map(k=>{const p=R(k), s=(r.sent||[]).find(x=>x.role===k); return `<div class="shr"><span><b>${RN[k]}</b><br><span class="sm">${esc(p.name||"לא הוגדר")}${s?` · נפתח לשליחה ${hd(s.d)} ${s.t}`:""}</span></span>${p.phone?`<a class="btn wa s" target="_blank" rel="noopener" data-act="sent" data-id="${r.id}" data-role="${k}" href="${esc(wa(recText(r),p.phone))}">ווטסאפ</a>`:`<a class="btn g s" href="#settings">להגדרה</a>`}</div>`}).join("")}
+   <div class="row"><a class="btn wa s" target="_blank" rel="noopener" href="${esc(wa(recText(r)))}">ווטסאפ לקבוצה</a><button class="btn g s" data-act="recReport" data-id="${r.id}">📄 קובץ להדפסה</button></div>
+   ${p2()}</div>
+  <button class="btn g s" data-act="delRec" data-id="${r.id}">מחיקת הרישום</button>`;
+};
+const p2=()=>`<p class="sm" style="margin:0">הקובץ כולל לוגו, פרטי האתר, חתימות ותמונות. מדפיסים או שומרים ממנו PDF.</p>`;
+function recText(r){const s=S(), d=r.data, F=FORMS[r.type];
+  const L=[`*${recTitle(r)}* · ${s.site||"האתר"}`,`${hd(r.date)} ${r.time||""} · ${r.by||""}`];
+  if(r.type==="hazard") L.push(`מפגע: ${d.item}`,`מיקום: ${locTxt(d.loc)||"—"}`,`חומרה: ${d.sev||"—"}`,`אחראי: ${d.owner?RN[d.owner]+" "+(R(d.owner).name||""):"—"}`,`לטפל עד: ${hd(r.due)}`,r.fixed?`✓ טופל ${hd(r.fixed)}`:"נא לעדכן כשטופל");
+  else if(F) F.fields.forEach(f=>{const v=d[f.k]; if(f.t==="multi"||f.t==="works"){if((v||[]).length) L.push(`${f.l}: ${v.join(", ")}`)} else if(f.t==="one"&&v) L.push(`${f.l}: ${v}`); else if(f.t==="loc"&&locTxt(v)) L.push(`${f.l}: ${locTxt(v)}`); else if(["tri","survey","equip"].includes(f.t)){const b=Object.values(v||{}).filter(x=>x==="bad").length; L.push(`${f.l}: ${b?b+" ליקויים":"תקין"}`)} else if(f.t==="att"&&(v||[]).length) L.push(`חתמו: ${v.length} עובדים`)});
+  if(d.note) L.push(`הערה: ${d.note}`); if(r.flag&&r.type!=="hazard") L.push(`⚠ ${r.flag}`);
+  return L.join("\n")}
+
+/* ----- hazards ----- */
+let HF="open";
+V.hazards=()=>{header("מפגעים",S().site);
+  const all=recs("hazard"), L=all.filter(r=>HF==="open"?!r.fixed:!!r.fixed);
+  const sv={"מיידי":4,"גבוה":3,"בינוני":2,"נמוך":1}; L.sort((a,b)=>(sv[b.data.sev]||0)-(sv[a.data.sev]||0)||(a.due||"").localeCompare(b.due||""));
+  return `<a class="btn y full" href="#new/hazard">⚠ דיווח מפגע</a>
+  <div class="seg" role="group" aria-label="סינון"><button type="button" data-hf="open" aria-pressed="${HF==="open"}">פתוחים (${all.filter(r=>!r.fixed).length})</button><button type="button" data-hf="fixed" aria-pressed="${HF==="fixed"}">טופלו (${all.filter(r=>r.fixed).length})</button></div>
+  ${L.length?`<ul class="list">${L.map(recRow).join("")}</ul>`:`<div class="empty">${HF==="open"?"אין מפגעים פתוחים.":"עוד לא טופלו מפגעים."}</div>`}
+  <div class="law">${FORMS.hazard.basis}</div>`};
+
+/* ----- workers ----- */
+V.workers=()=>{header("עובדים ותעודות",S().site);
+  const ws=(MEM.workers||[]).slice(), st=w=>{const s=(w.certs||[]).map(certState); return s.includes("exp")?0:s.includes("soon")?1:2};
+  ws.sort((a,b)=>st(a)-st(b)||a.name.localeCompare(b.name,"he"));
+  return `<a class="btn y full" href="#worker-new">+ עובד חדש</a>
+  ${ws.length?`<ul class="list">${ws.map(w=>{const s=st(w), lt=lastTraining(w);return `<li><a class="it ${s===0?"r":s===1?"a":"g"}" href="#worker/${w.id}"><span><b>${esc(w.name)}</b><br><span class="sm">${esc([w.prof,w.sub,w.lang].filter(Boolean).join(" · "))}</span><br>${(w.certs||[]).map(c=>{const z=certState(c);return `<span class="pill ${z==="exp"?"p-red":z==="soon"?"p-amb":"p-grn"}">${esc(c.type)}</span>`}).join(" ")} ${!lt||dayDiff(lt)<-365?'<span class="pill p-red">חסרה הדרכה</span>':""} ${(w.files||[]).length?`<span class="pill p-mut">📎 ${w.files.length}</span>`:""}</span></a></li>`}).join("")}</ul>`:`<div class="empty">אין עובדים.</div>`}
+  <a class="btn g full" href="#equip">🏗 ציוד הרמה ותסקירים</a>`};
+let WK=null;
+// the draft worker is created once when the screen opens (route), so re-renders keep what was typed
+const newWorker=()=>({id:uid(),name:"",idno:"",prof:"",sub:"",phone:"",lang:"עברית",foreign:false,entry:"",certs:[],files:[]});
+V["worker-new"]=()=>{if(!WK) WK=newWorker(); return workerForm()};
+V["worker-edit"]=id=>{if(!WK||WK.id!==id){const w=(MEM.workers||[]).find(x=>x.id===id); if(!w) return V.workers(); WK=JSON.parse(JSON.stringify(w))} return workerForm()};
+function workerForm(){header(WK.name?"עריכת עובד":"עובד חדש",S().site,"workers");
+  return `<form id="wf" class="card" style="gap:14px">
+   <label class="f">שם מלא<input id="wf-name" required value="${esc(WK.name)}" autocomplete="off"></label>
+   <div><p class="fl">מקצוע</p><div class="chips">${PROFS.map(p=>chipR("wf-prof",p,WK.prof===p,p)).join("")}</div></div>
+   <div><p class="fl">שפה</p><div class="chips">${LANGS.map(l=>chipR("wf-lang",l,WK.lang===l,l)).join("")}</div></div>
+   <div><p class="fl">עובד זר?</p><div class="chips">${chipR("wf-for","no",!WK.foreign,"לא")}${chipR("wf-for","yes",WK.foreign,"כן")}</div></div>
+   ${WK.foreign?`<label class="f">תאריך כניסה ראשונה לישראל<input id="wf-entry" type="date" value="${esc(WK.entry)}"></label>`:""}
+   <div class="g2"><label class="f">טלפון לווטסאפ<input id="wf-phone" type="tel" inputmode="tel" value="${esc(WK.phone)}" placeholder="050-0000000"></label><label class="f">קבלן / צוות<input id="wf-sub" value="${esc(WK.sub)}"></label></div>
+   <label class="f">מספר זהות או דרכון<input id="wf-idno" inputmode="numeric" value="${esc(WK.idno)}" autocomplete="off"><span class="sm" style="font-weight:400">נדרש ברישום בפנקס ההדרכה. נשמר רק במכשיר הזה.</span></label>
+   <div><p class="fl">תעודות והסמכות</p>${WK.certs.map((c,i)=>`<div class="card" style="padding:10px;background:var(--bg);gap:8px"><div class="chips">${CERTS.map(t=>chipR("wc-type-"+i,t,c.type===t,t)).join("")}</div><div class="g2"><label class="f">בתוקף עד<input type="date" data-cert="${i}" value="${esc(c.exp||"")}"></label><div class="row" style="align-items:end"><label class="btn g s" style="cursor:pointer">${c.file?"✓ קובץ":"📎 צילום / קובץ"}<input type="file" accept="image/*,application/pdf" hidden data-certfile="${i}"></label><button type="button" class="btn g s" data-act="delCert" data-i="${i}">הסרה</button></div></div></div>`).join("")}
+    <button type="button" class="btn g s" data-act="addCert" style="margin-top:8px">+ תעודה</button></div>
+   <button class="btn y full" type="submit">שמירה</button></form>`}
+function readWorker(){const f=$("#wf"); if(!f) return; WK.name=$("#wf-name").value.trim(); WK.phone=$("#wf-phone").value; WK.sub=$("#wf-sub").value; WK.idno=$("#wf-idno").value;
+  const g=n=>(f.querySelector(`[name="${n}"]:checked`)||{}).value; WK.prof=g("wf-prof")||WK.prof; WK.lang=g("wf-lang")||WK.lang; WK.foreign=g("wf-for")==="yes"; const e=$("#wf-entry"); if(e) WK.entry=e.value;
+  WK.certs.forEach((c,i)=>{c.type=g("wc-type-"+i)||c.type; const x=f.querySelector(`[data-cert="${i}"]`); if(x) c.exp=x.value})}
+V.worker=id=>{const w=(MEM.workers||[]).find(x=>x.id===id); if(!w) return V.workers();
+  header(w.name,[w.prof,w.sub].filter(Boolean).join(" · "),"workers");
+  const lt=lastTraining(w), bad=(w.certs||[]).filter(c=>certState(c)!=="ok");
+  const rem=bad.length?`שלום ${w.name}, ${bad.map(c=>`תעודת "${c.type}" ${certState(c)==="exp"?"פגה":"תפוג"} ב־${hd(c.exp)}`).join(", ")}. נא לחדש ולשלוח צילום למנהל העבודה.`:"";
+  return `<div class="card"><dl class="kv"><dt>טלפון</dt><dd dir="ltr" style="text-align:right">${esc(w.phone||"—")}</dd><dt>שפה</dt><dd>${esc(w.lang||"—")}</dd><dt>הדרכה אחרונה</dt><dd>${lt?hd(lt):'<span class="pill p-red">אין</span>'}</dd>${w.foreign?`<dt>עובד זר</dt><dd>כניסה ${hd(w.entry)||"—"} · 8 שעות: ${w.f8?hd(w.f8):'<span class="pill p-red">חסר</span>'}</dd>`:""}</dl>
+   ${(w.certs||[]).map(c=>{const z=certState(c);return `<div class="file"><span class="ic" style="background:${z==="exp"?"var(--red)":z==="soon"?"var(--amb)":"var(--grn)"}">🎫</span><span><b>${esc(c.type)}</b><br><span class="sm">${z==="exp"?"פגה":z==="soon"?"פגה בקרוב":"בתוקף"}${c.exp?" · "+hd(c.exp):""}</span></span>${c.file?`<button class="btn g s" data-act="openFile" data-id="${c.file}">פתיחה</button>`:""}</div>`}).join("")}
+   ${rem&&w.phone?`<a class="btn wa" target="_blank" rel="noopener" href="${esc(wa(rem,w.phone))}">תזכורת חידוש בווטסאפ</a>`:""}
+   <a class="btn" href="#worker-edit/${w.id}">עריכה ותעודות</a></div>
+  <div class="card"><h3>מסמכים של העובד</h3><p class="sm" style="margin:0">אישורים, תעודות, אישור הדרכה, הוראות עבודה. אפשר לשלוח כל מסמך לעובד.</p>
+   ${(w.files||[]).map(fid=>fileRow(fid,w)).join("")||'<p class="sm">אין מסמכים.</p>'}
+   <label class="btn g" style="cursor:pointer">📎 העלאת מסמך לעובד<input type="file" accept="image/*,application/pdf,.doc,.docx" hidden data-wfile="${w.id}"></label></div>
+  <div class="card"><h3>שליחת מסמך מתיק האתר</h3>${(MEM.sitedocs||[]).length?(MEM.sitedocs||[]).map(sd=>`<div class="file"><span class="ic">${ext(sd.name)}</span><span><b>${esc(sd.cat)}</b><br><span class="sm">${esc(sd.name)}</span></span><button class="btn wa s" data-act="sendTo" data-id="${sd.id}" data-w="${w.id}">שליחה</button></div>`).join(""):'<p class="sm">תיק האתר ריק. <a href="#sitedocs">העלאת מסמכים</a></p>'}</div>
+  <button class="btn g s" data-act="delWorker" data-id="${w.id}">מחיקת העובד</button>`};
+function fileRow(fid,w){const f=FILES[fid]||{}; return `<div class="file"><span class="ic">${ext(f.name||"")}</span><span><b>${esc(f.cat||f.name||"מסמך")}</b><br><span class="sm">${esc(f.name||"")} · ${hd(f.date)}</span></span><span class="row"><button class="btn g s" data-act="openFile" data-id="${fid}">פתיחה</button>${w?`<button class="btn wa s" data-act="sendTo" data-id="${fid}" data-w="${w.id}">שליחה</button>`:""}</span></div>`}
+
+/* ----- equipment ----- */
+V.equip=()=>{header("ציוד הרמה ותסקירים",S().site,"workers"); const E=MEM.equip||[];
+  return `<div class="law">ציוד הרמה עובד רק עם תסקיר בודק מוסמך בתוקף. הציוד ברשימה מופיע בבדיקה היומית של מכונות (תקנה 142א).</div>
+  ${E.map(e=>{const z=!e.exp?"ok":dayDiff(e.exp)<0?"exp":dayDiff(e.exp)<=30?"soon":"ok";return `<div class="card" style="gap:6px"><div class="row sp"><b>${esc(e.name)}</b><span class="pill ${z==="exp"?"p-red":z==="soon"?"p-amb":"p-grn"}">${e.exp?"תסקיר עד "+hd(e.exp):"ללא תאריך תסקיר"}</span></div><span class="sm">${esc(e.kind)}</span><div class="row">${e.file?`<button class="btn g s" data-act="openFile" data-id="${e.file}">📄 התסקיר</button>`:""}<label class="btn g s" style="cursor:pointer">📎 ${e.file?"החלפת":"העלאת"} תסקיר<input type="file" accept="image/*,application/pdf" hidden data-eqfile="${e.id}"></label><label class="f" style="flex:1;min-width:140px">תוקף<input type="date" data-eqexp="${e.id}" value="${esc(e.exp||"")}"></label><button class="btn g s" data-act="delEq" data-id="${e.id}">הסרה</button></div></div>`}).join("")}
+  <form id="eqf" class="card"><h3>הוספת ציוד</h3><div class="chips">${EQUIP.map((k,i)=>chipR("eq-kind",k,i===0,k)).join("")}</div><label class="f">כינוי / מספר רישוי (לא חובה)<input id="eq-name"></label><button class="btn y" type="submit">הוספה</button></form>`};
+
+/* ----- site documents ----- */
+V.sitedocs=()=>{header("תיק האתר",S().site,"more"); const D=MEM.sitedocs||[];
+  return `<div class="law">מסמכים שצריכים להיות באתר ובפנקס הכללי: תוכנית הבטיחות, אישורי ההגשה למשרד העבודה, תוכניות הנדסיות, תסקירים, הצהרות מדריכים ודוחות בקר.</div>
+  ${SITEDOC.map(c=>{const L=D.filter(x=>x.cat===c); return L.length?`<div class="card" style="gap:4px"><h3 style="font-size:15px">${esc(c)}</h3>${L.map(x=>`<div class="file"><span class="ic">${ext(x.name)}</span><span><b>${esc(x.name)}</b><br><span class="sm">${hd(x.date)}</span></span><span class="row"><button class="btn g s" data-act="openFile" data-id="${x.id}">פתיחה</button><button class="btn wa s" data-act="shareSite" data-id="${x.id}">שיתוף</button></span></div>`).join("")}</div>`:""}).join("")}
+  <div class="card"><h3>העלאת מסמך</h3><div class="chips">${SITEDOC.map((c,i)=>chipR("sd-cat",c,i===0,c)).join("")}</div><label class="btn y" style="cursor:pointer">📎 בחירת קובץ<input type="file" accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx" hidden id="sd-file"></label></div>`};
+
+/* ----- official Ministry forms hub (no duplication) ----- */
+V.gov=sub=>{header("הודעות למשרד העבודה",S().site,"home");
+  const s=S(), cp=(l,v)=>v?`<div class="copy"><span><span class="sm">${l}</span><br>${esc(v)}</span><button class="btn g s" data-act="copy" data-v="${esc(v)}">העתקה</button></div>`:"";
+  return `<div class="law">ההודעות האלה מוגשות רק בטופס המקוון של משרד העבודה (תקנה 6א). האפליקציה לא משכפלת אותן: פותחים את הטופס הרשמי, מגישים, ושומרים כאן את אישור ההגשה. העתק ההודעה נשמר בפנקס הכללי, כנדרש בתקנה 6א(ב).</div>
+  ${GOV.map(([k,t,u,w])=>{const done=recs("gov").filter(r=>r.data.sub===k); return `<div class="card" style="gap:8px"><div class="row sp"><b>${esc(t)}</b>${done.length?`<span class="pill p-grn">הוגש ${hd(done[0].data.filed)}</span>`:""}</div><span class="sm">${esc(w)}</span>
+   ${k==="start"&&sub==="start"?`<div><p class="fl">פרטים מוכנים להעתקה לטופס</p>${cp("שם הפרויקט",s.site)}${cp("כתובת",s.addr)}${cp("גוש וחלקה",s.gush)}${cp("מבצע הבנייה",R("contractor").name)}${cp("מספר קבלן",s.kno)}${cp("מזמין העבודה",R("client").name)}${cp("מנהל העבודה",R("foreman").name)}${cp("מספר במרשם מנהלי עבודה",R("foreman").reg)}${cp("בקר בטיחות",R("controller").name)}${cp("מנהל אתר",R("siteManager").name)}</div>`:""}
+   <div class="row"><a class="btn s" href="${u}" target="_blank" rel="noopener">🏛 לטופס הרשמי</a>${k==="start"&&sub!=="start"?`<a class="btn g s" href="#gov/start">הכנת הפרטים</a>`:""}<label class="btn g s" style="cursor:pointer">📎 שמירת אישור ההגשה<input type="file" accept="image/*,application/pdf" hidden data-govfile="${k}"></label></div></div>`}).join("")}`};
+
+/* ----- risks (kept from v1, chips only) ----- */
+
+V.focus=k=>{const f=FK[k]; if(!f) return V.home(); header("מיקוד: "+f.t,S().site,"home"); const st=focusState(f);
+  const txt=`*${f.ic} מיקוד בטיחות: ${f.t}*${S().site?"\n"+S().site:""}\n${f.why}\n\n*לפני שמתחילים לעבוד:*\n`+f.chk.map(c=>"• "+c).join("\n")+`\n\nרואים סכנה? עוצרים ומדווחים למנהל העבודה.`;
+  const hist=recs(f.k).slice(0,5);
+  return `<div class="fhero"><i aria-hidden="true">${f.ic}</i><div><h2>${esc(f.t)}</h2><p>${esc(f.why)}</p></div></div>
+  <div class="law">${f.basis}</div>
+  <a class="btn y full" href="#new/${f.k}">✔ בדיקה מהירה עכשיו (${f.chk.length} סעיפים)</a>
+  <div class="row"><button class="btn red s" data-act="focusHaz" data-c="${esc(f.hcat)}" style="flex:1">⚠ דיווח מפגע</button><a class="btn wa s" style="flex:1" target="_blank" rel="noopener" href="${esc(wa(txt))}">שליחה לעובדים בווטסאפ</a></div>
+  <div class="card"><h3>מה בודקים</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.8">${f.chk.map(c=>`<li>${esc(c)}</li>`).join("")}</ol></div>
+  <div class="card"><div class="row sp"><h3>מפגעים פתוחים</h3><span class="pill ${st.H.length?"p-red":"p-grn"}">${st.H.length||"אין"}</span></div>${st.H.length?`<ul class="list">${st.H.map(recRow).join("")}</ul>`:`<p class="sm" style="margin:0">אין מפגעים פתוחים בתחום הזה.</p>`}</div>
+  <div class="card"><h3>בדיקות אחרונות</h3>${hist.length?`<ul class="list">${hist.map(recRow).join("")}</ul>`:`<p class="sm" style="margin:0">עוד לא בוצעה בדיקה. מומלץ לבדוק כל יום לפני תחילת העבודה.</p>`}</div>`};
+V.risks=()=>{header("ניהול סיכונים",S().site,"more"); const Rk=MEM.risks||(MEM.risks={sel:[],rate:{}});
+  const top=Rk.sel.map(id=>({r:RISKS.risks.find(x=>x.id===id),...(Rk.rate[id]||{})})).filter(x=>x.r&&x.s&&x.l).map(x=>({...x,sc:x.s*x.l})).sort((a,b)=>b.sc-a.sc);
+  const LIK=["נדירה","אפשרית","סבירה","ודאית"], SEV=["קלה","בינונית","קשה","קטלנית"];
+  return `<div class="law">ניתוח הסיכונים הוא חלק מתוכנית הבטיחות (תוספת שלישית). לכל סיכון: מענה, אחראי ולוח זמנים.</div>
+  <div class="focus">${FOCUS.map(f=>`<a class="ft" href="#focus/${f.k}"><i aria-hidden="true">${f.ic}</i><b>${esc(f.t)}</b><span>סיכון מוביל · לבדיקה</span></a>`).join("")}</div>
+  ${top.length?`<div class="card"><h3>לפי סדר עדיפות</h3><ol style="margin:0;padding-inline-start:20px;line-height:1.9">${top.slice(0,6).map(x=>`<li><span class="pill lv-${lvOf(x.sc)}">${x.sc}</span> ${esc(x.r.n)}</li>`).join("")}</ol>
+   <div class="mx"><div class="h">חומרה↓</div>${LIK.map(l=>`<div class="h">${l}</div>`).join("")}${[4,3,2,1].map(sv=>`<div class="h">${SEV[sv-1]}</div>${[1,2,3,4].map(l=>`<div class="lv-${lvOf(sv*l)}">${top.filter(x=>x.s===sv&&x.l===l).length||""}</div>`).join("")}`).join("")}</div>
+   <a class="btn wa s" target="_blank" rel="noopener" href="${esc(wa(`*סקר סיכונים · ${S().site||""}*\n`+top.map((x,i)=>`${i+1}. ${x.r.n} – ${x.sc}`).join("\n")))}">שליחה בווטסאפ</a></div>`:""}
+  <div class="card">${RISKS.groups.map(([g,l])=>`<p class="fl" style="margin-top:6px">${esc(l)}</p>${RISKS.risks.filter(r=>r.g===g).map(r=>{const on=Rk.sel.includes(r.id), t=Rk.rate[r.id]||{};return `<div style="border-top:1px solid var(--line);padding:8px 0"><label style="display:flex;gap:10px;font-weight:600"><input type="checkbox" data-rsel="${r.id}" ${on?"checked":""} style="width:22px;height:22px;flex:none"><span>${esc(r.n)}${FOCUS_RISKS.has(r.id)?' <span class="pill p-red">סיכון מוביל</span>':""}</span></label>${on?`<div class="row" style="margin-top:6px"><span class="sm">חומרה</span><div class="chips">${[1,2,3,4].map(v=>chipR("rs-"+r.id,v,t.s===v,SEV[v-1])).join("")}</div></div><div class="row" style="margin-top:6px"><span class="sm">סבירות</span><div class="chips">${[1,2,3,4].map(v=>chipR("rl-"+r.id,v,t.l===v,LIK[v-1])).join("")}</div></div>`:""}</div>`}).join("")}`).join("")}</div>`};
+
+/* ----- readiness / inspector report ----- */
+V.ready=()=>{header("עמידה בדרישות",S().site,"home"); const Rd=readiness();
+  return `<div class="card"><div class="row sp"><h3>ציון</h3><b style="font:700 26px Rubik,sans-serif">${Rd.score}%</b></div><div class="bar"><i style="width:${Rd.score}%"></i></div>
+  <ul class="list">${Rd.items.map(([t,b,ok])=>`<li class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="pill ${ok?"p-grn":"p-red"}">${ok?"✓":"✗"}</span><span>${esc(t)}<br><span class="sm">${esc(b)}</span></span></li>`).join("")}</ul></div>
+  <button class="btn y full" data-act="fullReport">📄 דוח מצב לביקור מפקח</button>`};
+
+/* ----- more ----- */
+V.more=()=>{header("עוד",S().site);
+  const I=(h,i,t,s)=>`<a href="#${h}"><i aria-hidden="true">${i}</i><span><b>${t}</b><span>${s}</span></span></a>`;
+  return `<nav class="menu list" aria-label="כלים">${I("gov","🏛","הודעות למשרד העבודה","טפסים רשמיים ושמירת אישורי הגשה")}${I("sitedocs","🗂","תיק האתר","תוכנית בטיחות, תוכניות, תסקירים, אישורים")}${I("equip","🏗","ציוד הרמה ותסקירים","רשימת ציוד ותוקף תסקירים")}${I("risks","📊","ניהול סיכונים","חומרה × סבירות, לפי תוכנית הבטיחות")}${I("ready","✅","עמידה בדרישות ודוח","מה חסר לפי התקנות")}${I("settings","👷","האתר ובעלי התפקידים","מזמין, בקר, מנהל אתר, מנהל עבודה, ממונה")}${I("install","📲","התקנה בטלפון","אפליקציה במסך הבית")}${I("backup","💾","גיבוי ושחזור","קובץ גיבוי של כל הנתונים")}</nav>
+  <div class="law">אב טיפוס של התאחדות הקבלנים בוני הארץ, מטה הבטיחות והחדשנות. הנתונים נשמרים רק במכשיר הזה. לפי תקנות הבטיחות בעבודה (עבודות בנייה) בנוסחן מ־16.10.2026. כלי עזר שאינו מחליף ייעוץ משפטי או את הנחיות מפקח העבודה. פרטי עובדים, מספרי זהות ותעודות נשמרים רק במכשיר ואינם נשלחים להתאחדות.<div class="row" style="margin-top:6px"><a href="https://claude.ai/artifact/FahQowaii9vsZx8yzFXA6H#privacy" target="_blank" rel="noopener">מדיניות פרטיות</a><a href="https://claude.ai/artifact/FahQowaii9vsZx8yzFXA6H#terms" target="_blank" rel="noopener">תנאי שימוש</a><a href="https://claude.ai/artifact/FahQowaii9vsZx8yzFXA6H#access" target="_blank" rel="noopener">הצהרת נגישות</a></div></div>`};
+V.install=()=>{header("התקנה בטלפון",S().site,"more");
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  return standalone?`<div class="card"><h3>✓ האפליקציה מותקנת</h3><p class="mut" style="margin:0">היא עובדת גם בלי קליטה. הנתונים נשמרים בטלפון.</p></div>`:
+  IN_ARTIFACT?`<div class="card"><h3>הגרסה הזו היא תצוגה</h3><p style="margin:0">כאן אפשר לנסות את כל האפשרויות, אבל אי אפשר להתקין ממנה אפליקציה. כדי להתקין צריך את גרסת ההתקנה, שעולה לכתובת קבועה באינטרנט (למשל אתר ההתאחדות). אחרי שהיא עולה:</p>
+   <ol style="margin:0;padding-inline-start:20px;line-height:1.8"><li><b>אנדרואיד:</b> פותחים את הכתובת ב־Chrome ולוחצים "התקנת האפליקציה".</li><li><b>אייפון:</b> פותחים ב־Safari ← כפתור השיתוף ← "הוסף למסך הבית".</li></ol>
+   <p class="sm" style="margin:0">הנתונים לא עוברים אוטומטית מהתצוגה לאפליקציה המותקנת. אפשר להעביר עם קובץ גיבוי.</p></div>`:
+  `<div class="card"><h3>התקנת האפליקציה</h3>${window.__bip?`<button class="btn y full" data-act="install">📲 התקנה עכשיו</button>`:`<ol style="margin:0;padding-inline-start:20px;line-height:1.8"><li><b>אנדרואיד:</b> בתפריט של Chrome (⋮) ← "התקנת האפליקציה".</li><li><b>אייפון:</b> ב־Safari ← כפתור השיתוף ← "הוסף למסך הבית".</li></ol>`}</div>`};
+V.backup=()=>{header("גיבוי ושחזור",S().site,"more");
+  return `<div class="card"><p style="margin:0">הנתונים שמורים רק במכשיר הזה. מומלץ לגבות פעם בשבוע ולשמור את הקובץ בדרייב של החברה. הגיבוי כולל גם את המסמכים והתמונות.</p>
+  <button class="btn" data-act="backup">💾 הורדת קובץ גיבוי</button><label class="btn g" style="cursor:pointer">שחזור מקובץ גיבוי<input type="file" accept=".json,application/json" hidden id="restore"></label>
+  <button class="btn red s" data-act="wipe">מחיקת כל הנתונים מהמכשיר</button></div>`};
+
+/* ----- settings: site + legal role holders ----- */
+V.settings=()=>{header("האתר ובעלי התפקידים",S().site,"more"); const s=S(); const rl=s.roles||{};
+  return `<form id="stf" class="card" style="gap:12px"><h3>האתר</h3>
+   <label class="f">שם הפרויקט<input id="st-site" value="${esc(s.site||"")}"></label>
+   <div class="g2"><label class="f">כתובת<input id="st-addr" value="${esc(s.addr||"")}"></label><label class="f">גוש וחלקה<input id="st-gush" value="${esc(s.gush||"")}"></label></div>
+   <label class="f">מספר קבלן רשום<input id="st-kno" inputmode="numeric" value="${esc(s.kno||"")}"></label>
+   <div><p class="fl">שטח בנייה לפי ההיתר</p><div class="chips">${chipR("st-big","no",!s.big,"פחות מ־15,000 מ״ר")}${chipR("st-big","yes",!!s.big,"15,000 מ״ר ומעלה")}</div></div>
+   <div><p class="fl">עובדים באתר בשיא</p><div class="chips">${chipR("st-many","no",!s.many,"עד 49")}${chipR("st-many","yes",!!s.many,"50 ומעלה")}</div></div>
+   <div class="g2"><label class="f">בניינים (מופרדים בפסיק)<input id="st-buildings" value="${esc(s.buildings||"")}" placeholder="A, B"></label><label class="f">מספר קומות<input id="st-floors" type="number" min="0" max="80" value="${esc(s.floors||"")}"></label></div>
+   <div class="g2"><label class="f">נקודת כינוס<input id="st-assembly" value="${esc(s.assembly||"")}"></label><label class="f">בית חולים קרוב<input id="st-hospital" value="${esc(s.hospital||"")}"></label></div>
+   <h3>בעלי תפקידים</h3><p class="sm" style="margin:0">הטלפונים משמשים לשליחת הרישומים בווטסאפ לפי מה שהתקנה דורשת.</p>
+   ${ROLES.map(([k,l])=>`<div class="card" style="padding:10px;background:var(--bg);gap:8px"><b>${l}${k==="siteManager"&&!s.big?' <span class="sm">(חובה רק מ־15,000 מ״ר)</span>':""}</b><div class="g2"><label class="f">שם<input data-role="${k}" data-k="name" value="${esc((rl[k]||{}).name||"")}"></label><label class="f">טלפון<input data-role="${k}" data-k="phone" type="tel" inputmode="tel" value="${esc((rl[k]||{}).phone||"")}"></label></div>${k==="foreman"||k==="controller"||k==="siteManager"?`<label class="f">${k==="foreman"?"מספר במרשם מנהלי עבודה":"מספר רישום"}<input data-role="${k}" data-k="reg" value="${esc((rl[k]||{}).reg||"")}"></label>`:""}</div>`).join("")}
+   <button class="btn y full" type="submit">שמירה</button></form>`};
+
+/* ================= routing ================= */
+function route(){const h=(location.hash||"#home").slice(1).split("/"); VIEW=V[h[0]]?h[0]:"home"; ARG=h[1]||null; if(VIEW!=="new") DRAFT=null; if(VIEW==="worker-new") WK=newWorker(); else if(VIEW!=="worker-edit") WK=null; render(true)}
+function render(top){const y=scrollY; $("#main").innerHTML=V[VIEW](ARG);
+  const sec={home:"home",new:"home",gov:"home",ready:"home",focus:"home",book:"book",rec:"book",hazards:"hazards",workers:"workers",worker:"workers","worker-new":"workers","worker-edit":"workers",equip:"workers"}[VIEW]||"more";
+  document.querySelectorAll("nav.bn a").forEach(a=>{if(a.dataset.r===sec)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  scrollTo(0,top?0:y)}
+addEventListener("hashchange",route);
+const go=h=>{if(location.hash==="#"+h) route(); else location.hash=h};
+
+/* ================= reports (one printable HTML file) ================= */
+let LOGO="";
+async function logoData(){if(LOGO) return LOGO; try{const t=await (await fetch("logo.svg")).text(); LOGO="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(t)))}catch(e){} return LOGO}
+const T=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${head.length}">אין</td></tr>`}</tbody></table>`;
+async function report(title,body,fname){const s=S(), lg=await logoData();
+  const html=`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:15px/1.5 Arial,sans-serif;color:#111;max-width:900px;margin:24px auto;padding:0 16px}header{display:flex;gap:14px;align-items:center;border-bottom:4px solid #02175d;padding-bottom:10px;margin-bottom:14px}header img{width:96px}h1{margin:0;color:#02175d;font-size:23px}h2{color:#02175d;font-size:18px;border-bottom:2px solid #ffd339;padding-bottom:3px;margin-top:22px}table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #9aa3b5;padding:6px 8px;text-align:right;vertical-align:top}th{background:#02175d;color:#fff}.r{color:#c9252c;font-weight:700}.g{color:#1d7a3a;font-weight:700}img.s{height:36px}img.p{max-width:220px;border-radius:6px;margin:4px}.law{background:#f3f4f8;border-inline-start:4px solid #02175d;padding:6px 10px;font-size:13px}.foot{margin-top:24px;font-size:12px;color:#666;border-top:1px solid #ccc;padding-top:8px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><header>${lg?`<img src="${lg}" alt="התאחדות הקבלנים בוני הארץ">`:""}<div><h1>${esc(title)}</h1><div>${esc([s.site,s.addr,R("contractor").name,s.kno&&("קבלן "+s.kno)].filter(Boolean).join(" · "))}</div><div>הופק ${hd(today())} ${nowT()}</div></div></header>${body}<p class="foot">הופק באפליקציית הבטיחות לקבלן, התאחדות הקבלנים בוני הארץ (אב טיפוס). להדפסה או PDF: תפריט הדפדפן ← הדפסה.</p></body></html>`;
+  await saveOut(fname,html,"text/html")}
+function recBody(r){const F=FORMS[r.type], d=r.data;
+  const rows=F?F.fields.map(f=>{const v=d[f.k];
+    if(["tri","survey","equip"].includes(f.t)){const o=v||{}; let names=[]; if(f.t==="tri") names=f.o; else if(f.t==="equip") names=(MEM.equip||[]).map(e=>[e.id,e.name]); else names=Object.values(SURVEY).flat();
+      const L=f.t==="equip"?names.filter(([id])=>o[id]).map(([id,n])=>[n,o[id]]):names.map((n,i)=>[n,o[i]]).filter(x=>x[1]);
+      return `<tr><th colspan="2">${esc(f.l)}</th></tr>`+L.map(([n,x])=>`<tr><td>${esc(n)}</td><td class="${x==="ok"?"g":x==="bad"?"r":""}">${x==="ok"?"תקין":x==="bad"?"ליקוי":"לא רלוונטי"}</td></tr>`).join("")}
+    if(f.t==="att") return (v||[]).length?`<tr><th colspan="2">${esc(f.l)}</th></tr>`+v.map(a=>{const w=(MEM.workers||[]).find(x=>x.id===a.w);return `<tr><td>${esc(a.name)}${w&&w.idno?` · ${esc(w.idno)}`:""} · ${esc(a.t)}</td><td>${a.sig?`<img class="s" src="${a.sig}">`:""}</td></tr>`}).join(""):"";
+    if(f.t==="sig") return v?`<tr><td>${esc(f.l)}</td><td><img class="s" src="${v}"></td></tr>`:"";
+    if(f.t==="photos") return (v||[]).length?`<tr><td>${esc(f.l)}</td><td>${v.map(p=>`<img class="p" src="${p}">`).join("")}</td></tr>`:"";
+    if(f.t==="auto30") return `<tr><td colspan="2">${auto30Html()}</td></tr>`;
+    let out=f.t==="multi"||f.t==="works"?(v||[]).join(", "):f.t==="loc"?locTxt(v):f.t==="role"?(v?RN[v]+" "+(R(v).name||""):""):f.t==="due"?((DUE.find(x=>x[0]===v)||[])[1]||""):f.t==="files"?(v||[]).map(id=>(FILES[id]||{}).name).join(", "):v;
+    return out?`<tr><td>${esc(f.l)}</td><td>${esc(out)}</td></tr>`:""}).join(""):"";
+  return `<h2>${esc(recTitle(r))} · ${hd(r.date)} ${esc(r.time||"")}</h2>${F?`<p class="law">${F.basis}</p>`:""}<table><tbody><tr><td>ממלא</td><td>${esc(r.by)}</td></tr>${rows}${r.type==="hazard"?`<tr><td>מצב</td><td class="${r.fixed?"g":"r"}">${r.fixed?"טופל "+hd(r.fixed):"פתוח, לטפל עד "+hd(r.due)}</td></tr>${r.after?`<tr><td>אחרי התיקון</td><td><img class="p" src="${r.after}"></td></tr>`:""}`:""}${(r.sent||[]).length?`<tr><td>הועבר ל</td><td>${r.sent.map(x=>`${RN[x.role]} ${hd(x.d)} ${x.t}`).join(", ")}</td></tr>`:""}</tbody></table>`}
+function fullBody(){const Rd=readiness(), ws=MEM.workers||[], E=MEM.equip||[];
+  return `<h2>עמידה בדרישות: ${Rd.score}%</h2>${T(["דרישה","מקור","מצב"],Rd.items.map(([t,b,ok])=>`<tr><td>${esc(t)}</td><td>${esc(b)}</td><td class="${ok?"g":"r"}">${ok?"קיים":"חסר"}</td></tr>`))}
+  <h2>בעלי תפקידים</h2>${T(["תפקיד","שם","טלפון","מספר רישום"],ROLES.map(([k,l])=>`<tr><td>${l}</td><td>${esc(R(k).name||"—")}</td><td>${esc(R(k).phone||"")}</td><td>${esc(R(k).reg||"")}</td></tr>`))}
+  <h2>הודעות שהוגשו למשרד העבודה</h2>${T(["הודעה","הוגש"],recs("gov").map(r=>`<tr><td>${esc(recTitle(r))}</td><td>${hd(r.data.filed)}</td></tr>`))}
+  <h2>מפגעים פתוחים</h2>${T(["מפגע","מיקום","חומרה","לטפל עד"],recs("hazard").filter(r=>!r.fixed).map(r=>`<tr><td>${esc(r.data.item)}</td><td>${esc(locTxt(r.data.loc))}</td><td>${esc(r.data.sev)}</td><td class="${dayDiff(r.due)<0?"r":""}">${hd(r.due)}</td></tr>`))}
+  <h2>עובדים, הדרכות ותעודות</h2>${T(["עובד","מקצוע","הדרכה אחרונה","תעודות"],ws.map(w=>`<tr><td>${esc(w.name)}</td><td>${esc(w.prof)}</td><td class="${lastTraining(w)&&dayDiff(lastTraining(w))>=-365?"":"r"}">${hd(lastTraining(w))||"אין"}</td><td>${(w.certs||[]).map(c=>`<span class="${certState(c)==="exp"?"r":""}">${esc(c.type)} ${hd(c.exp)}</span>`).join("<br>")}</td></tr>`))}
+  <h2>ציוד הרמה</h2>${T(["ציוד","סוג","תסקיר עד"],E.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.kind)}</td><td class="${e.exp&&dayDiff(e.exp)<0?"r":""}">${hd(e.exp)||"—"}</td></tr>`))}
+  <h2>רישומים ב־30 הימים האחרונים</h2>${T(["תאריך","רישום","ממלא","הערה"],recs().filter(r=>dayDiff(r.date)>=-30).map(r=>`<tr><td>${hd(r.date)} ${esc(r.time||"")}</td><td>${esc(recTitle(r))}</td><td>${esc(r.by)}</td><td>${esc(r.flag||"")}</td></tr>`))}`}
+
+/* ================= signatures ================= */
+function signDialog(title,needName,done){
+  const d=$("#dlg"); $("#dlg-in").innerHTML=`<h3 id="dlg-h">${esc(title)}</h3>${needName?`<label class="f">שם<input id="sg-name"></label>`:""}<canvas class="sig" id="sg" aria-label="שטח חתימה"></canvas>
+   <div class="row sp"><button type="button" class="btn g s" id="sg-clr">ניקוי</button><div class="row"><button type="button" class="btn g s" id="sg-x">ביטול</button><button type="button" class="btn y s" id="sg-ok">אישור</button></div></div>`;
+  try{d.showModal()}catch(e){d.setAttribute("open","")}
+  const c=$("#sg"), b=c.getBoundingClientRect(); c.width=b.width*2; c.height=b.height*2; const x=c.getContext("2d"); x.scale(2,2); x.lineWidth=2.4; x.lineCap="round"; x.strokeStyle="#0f1730";
+  let dr=false, any=false; const P=e=>{const q=c.getBoundingClientRect();return [e.clientX-q.left,e.clientY-q.top]};
+  c.onpointerdown=e=>{dr=true;any=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...P(e))}; c.onpointermove=e=>{if(dr){x.lineTo(...P(e));x.stroke()}}; c.onpointerup=()=>dr=false;
+  const close=()=>{try{d.close()}catch(e){d.removeAttribute("open")}};
+  $("#sg-clr").onclick=()=>{x.clearRect(0,0,c.width,c.height);any=false}; $("#sg-x").onclick=close;
+  $("#sg-ok").onclick=()=>{const name=needName?($("#sg-name").value||"").trim():""; if(needName&&!name) return toast("נא למלא שם"); if(!any) return toast("נא לחתום");
+    const sm=document.createElement("canvas"); sm.width=300; sm.height=Math.round(300*c.height/c.width); sm.getContext("2d").drawImage(c,0,0,sm.width,sm.height); close(); done(sm.toDataURL("image/png"),name)}}
+
+/* ================= events ================= */
+async function addFile(file,meta){const id=uid(); await putFile({id,name:file.name,type:file.type,size:file.size,date:today(),blob:file,...meta}); return id}
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-go]"); if(g){e.preventDefault(); go(g.dataset.go); return}
+  const bf=e.target.closest("[data-bf]"); if(bf){BF=bf.dataset.bf; render(false); return}
+  const hf=e.target.closest("[data-hf]"); if(hf){HF=hf.dataset.hf; render(false); return}
+  const a=e.target.closest("[data-act]"); if(!a) return; const act=a.dataset.act, id=a.dataset.id;
+  const rec=()=>recs().find(r=>r.id===id);
+  if(act==="sign"){readForm(); const w=(MEM.workers||[]).find(x=>x.id===a.dataset.w), k=a.dataset.k;
+    signDialog(w?`חתימה: ${w.name}`:"חתימת עובד",!w,(sig,name)=>{const A=(DRAFT.data[k]=DRAFT.data[k]||[]).filter(x=>!(w&&x.w===w.id)); A.push({w:w?w.id:"",name:w?w.name:name,t:nowT(),sig}); DRAFT.data[k]=A; render(false)})}
+  else if(act==="sign1"){readForm(); signDialog("חתימה",false,sig=>{DRAFT.data[a.dataset.k]=sig; render(false)})}
+  else if(act==="sent"){const r=rec(); (r.sent=r.sent||[]).push({role:a.dataset.role,d:today(),t:nowT()}); put("records"); setTimeout(()=>render(false),300)}
+  else if(act==="fix"){const r=rec(); r.fixed=today(); put("records"); toast("✓ סומן כטופל"); render(false)}
+  else if(act==="reopen"){const r=rec(); r.fixed=""; put("records"); render(false)}
+  else if(act==="delRec"||act==="delWorker"||act==="delEq"||act==="wipe"){if(!a.dataset.sure){a.dataset.sure=1; a.textContent="ללחוץ שוב לאישור"; a.classList.add("red"); return}
+    if(act==="delRec"){const t=rec().type; MEM.records=recs().filter(r=>r.id!==id); put("records"); go(t==="hazard"?"hazards":"book")}
+    if(act==="delWorker"){MEM.workers=MEM.workers.filter(x=>x.id!==id); put("workers"); go("workers")}
+    if(act==="delEq"){MEM.equip=MEM.equip.filter(x=>x.id!==id); put("equip"); render(false)}
+    if(act==="wipe"){KEYS.forEach(k=>{MEM[k]=k==="settings"||k==="meta"?{}:k==="risks"?{sel:[],rate:{}}:[]; put(k)}); if(IDB) try{tx("files","readwrite").clear()}catch(err){} toast("הנתונים נמחקו"); go("home")}}
+  else if(act==="addCert"){readWorker(); WK.certs.push({type:"עבודה בגובה",exp:""}); render(false)}
+  else if(act==="delCert"){readWorker(); WK.certs.splice(+a.dataset.i,1); render(false)}
+  else if(act==="openFile") openFile(id);
+  else if(act==="shareSite"){const f=FILES[id]; shareFile(id,`${f.cat}: ${S().site||""}`)}
+  else if(act==="sendTo"){const w=(MEM.workers||[]).find(x=>x.id===a.dataset.w), f=FILES[id]||{}; const txt=`שלום ${w.name}, מצורף מסמך: ${f.cat||f.name}. בשאלות פנו למנהל העבודה.`;
+    if(!IN_ARTIFACT&&navigator.canShare){await shareFile(id,txt)} else {await saveOut(f.name,f.blob); const l=document.createElement("a"); l.href=wa(txt+"\n(הקובץ יצורף בהודעה)",w.phone); l.target="_blank"; l.rel="noopener"; document.body.appendChild(l); l.click(); l.remove()}}
+  else if(act==="copy"){try{await navigator.clipboard.writeText(a.dataset.v); toast("✓ הועתק")}catch(err){toast("ההעתקה לא זמינה כאן")}}
+  else if(act==="recReport"){const r=rec(); report(recTitle(r),recBody(r),`${recTitle(r)} ${hd(r.date)}.html`)}
+  else if(act==="bookReport"){report("הפנקס הכללי",recs().slice(0,200).map(recBody).join(""),`פנקס כללי ${hd(today())}.html`)}
+  else if(act==="fullReport"){report("דוח מצב בטיחות לביקור מפקח",fullBody(),`דוח מצב האתר ${hd(today())}.html`)}
+  else if(act==="backup"){const files={}; for(const k of Object.keys(FILES)){const f=FILES[k]; files[k]={...f,blob:undefined,b64:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f.blob)})}}
+    saveOut(`גיבוי בטיחות ${S().site||"אתר"} ${hd(today())}.json`,JSON.stringify({app:"kablan-safety",v:2,at:new Date().toISOString(),data:Object.fromEntries(KEYS.map(k=>[k,MEM[k]])),files}),"application/json")}
+  else if(act==="install"&&window.__bip){window.__bip.prompt(); window.__bip=null}
+  else if(act==="focusHaz"){PRECAT=a.dataset.c||""; DRAFT=null; go("new/hazard")}
+  else if(act==="clearDemo"){KEYS.forEach(k=>{MEM[k]=k==="settings"||k==="meta"?{}:k==="risks"?{sel:[],rate:{}}:[]; put(k)}); if(IDB) try{tx("files","readwrite").clear()}catch(err){} Object.keys(FILES).forEach(k=>delete FILES[k]); go("settings"); toast("מלאו את פרטי האתר ובעלי התפקידים")}
+});
+document.addEventListener("change",async e=>{const t=e.target, f=t.files&&t.files[0];
+  if(t.closest("#ff")&&t.type!=="file"){readForm(); if(/^f-(cat|works|res|unacc|kind)$/.test(t.name)||t.name==="f-cat"){if(t.name==="f-cat") DRAFT.data.item=""; render(false)} return}
+  if(t.dataset.photo&&f){readForm(); (DRAFT.data[t.dataset.photo]=DRAFT.data[t.dataset.photo]||[]).push(await shrink(f)); render(false)}
+  else if(t.dataset.files&&f){readForm(); const id=await addFile(f,{cat:"חומר הדרכה"}); (DRAFT.data[t.dataset.files]=DRAFT.data[t.dataset.files]||[]).push(id); render(false)}
+  else if(t.dataset.after&&f){const r=recs().find(x=>x.id===t.dataset.after); r.after=await shrink(f); put("records"); render(false)}
+  else if(t.dataset.certfile!==undefined&&f){readWorker(); WK.certs[+t.dataset.certfile].file=await addFile(f,{cat:"תעודה: "+WK.certs[+t.dataset.certfile].type,owner:WK.id}); render(false)}
+  else if(t.dataset.wfile&&f){const w=MEM.workers.find(x=>x.id===t.dataset.wfile); const id=await addFile(f,{cat:"מסמך עובד",owner:w.id}); (w.files=w.files||[]).push(id); put("workers"); toast("✓ המסמך נשמר"); render(false)}
+  else if(t.dataset.eqfile&&f){const q=MEM.equip.find(x=>x.id===t.dataset.eqfile); q.file=await addFile(f,{cat:"תסקיר "+q.name}); put("equip"); render(false)}
+  else if(t.dataset.eqexp){const q=MEM.equip.find(x=>x.id===t.dataset.eqexp); q.exp=t.value; put("equip")}
+  else if(t.id==="sd-file"&&f){const cat=(document.querySelector("[name=sd-cat]:checked")||{}).value||"אחר"; const id=await addFile(f,{cat}); (MEM.sitedocs=MEM.sitedocs||[]).unshift({id,cat,name:f.name,date:today()}); put("sitedocs"); toast("✓ נשמר בתיק האתר"); render(false)}
+  else if(t.dataset.govfile&&f){const id=await addFile(f,{cat:"אישור הגשה"}); const rec={id:uid(),type:"gov",date:today(),time:nowT(),by:R("contractor").name||"",data:{sub:t.dataset.govfile,filed:today()},files:[id]};
+    MEM.records=[rec,...recs()]; put("records"); (MEM.sitedocs=MEM.sitedocs||[]).unshift({id,cat:"אישור הגשת הודעה למשרד העבודה",name:f.name,date:today()}); put("sitedocs"); toast("✓ אישור ההגשה נשמר בפנקס"); render(false)}
+  else if(t.dataset.rsel){const Rk=MEM.risks; Rk.sel=t.checked?[...new Set([...Rk.sel,t.dataset.rsel])]:Rk.sel.filter(x=>x!==t.dataset.rsel); put("risks"); render(false)}
+  else if(/^r[sl]-/.test(t.name||"")){const k=t.name[1], rid=t.name.slice(3); (MEM.risks.rate[rid]=MEM.risks.rate[rid]||{})[k]=+t.value; put("risks"); render(false)}
+  else if(t.closest("#wf")&&(t.name==="wf-for")){readWorker(); render(false)}
+  else if(t.id==="restore"&&f){try{const j=JSON.parse(await f.text()); if(j.app!=="kablan-safety") throw 0; KEYS.forEach(k=>{if(j.data[k]!==undefined){MEM[k]=j.data[k]; put(k)}});
+    for(const [k,v] of Object.entries(j.files||{})){const blob=await (await fetch(v.b64)).blob(); await putFile({...v,b64:undefined,blob})} toast("✓ שוחזר"); go("home")}catch(err){toast("הקובץ אינו גיבוי של האפליקציה")}}
+});
+document.addEventListener("submit",e=>{e.preventDefault(); const f=e.target;
+  if(f.id==="ff") saveDraft();
+  else if(f.id==="wf"){readWorker(); if(!WK.name) return; MEM.workers=(MEM.workers||[]).filter(x=>x.id!==WK.id); MEM.workers.push(WK); put("workers"); toast("✓ נשמר"); go("worker/"+WK.id)}
+  else if(f.id==="eqf"){const kind=(f.querySelector("[name=eq-kind]:checked")||{}).value; (MEM.equip=MEM.equip||[]).push({id:uid(),kind,name:$("#eq-name").value.trim()||kind,exp:""}); put("equip"); render(false)}
+  else if(f.id==="stf"){const s=S(); ["site","addr","gush","kno","buildings","floors","assembly","hospital"].forEach(k=>s[k]=$("#st-"+k).value.trim());
+    s.big=(f.querySelector("[name=st-big]:checked")||{}).value==="yes"; s.many=(f.querySelector("[name=st-many]:checked")||{}).value==="yes";
+    s.roles=s.roles||{}; f.querySelectorAll("[data-role]").forEach(i=>{(s.roles[i.dataset.role]=s.roles[i.dataset.role]||{})[i.dataset.k]=i.value.trim()}); put("settings"); toast("✓ נשמר"); go("home")}
+});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault(); window.__bip=e; if(VIEW==="install") render(false)});
+
+/* ================= sample site (marked; one tap clears it) ================= */
+function seed(){const t=today(), D=n=>addDays(t,n);
+  MEM.settings={site:"מגדלי הדר, בניין B (דוגמה)",addr:"רח׳ הדוגמה 12, ירושלים",gush:"30000/12",kno:"00000",big:false,many:false,buildings:"A, B",floors:"9",assembly:"חניה מזרחית ליד השער",hospital:"שערי צדק",
+   roles:{client:{name:"חברת הדוגמה יזמות",phone:""},contractor:{name:"א.ב. בנייה בע״מ",phone:""},controller:{name:"מהנדס בקר (דוגמה)",phone:"",reg:"000000"},siteManager:{name:"",phone:""},foreman:{name:"יוסי לוי",phone:"",reg:"000000"},safety:{name:"רונית כהן",phone:""}}};
+  MEM.workers=[{id:"w1",name:"אחמד סעיד",prof:"טפסן",sub:"צוות שלד",phone:"",lang:"ערבית",certs:[{type:"עבודה בגובה",exp:D(140)}],files:[],lastTrain:D(-60)},
+   {id:"w2",name:"ולדימיר פ.",prof:"מפעיל עגורן",sub:"צוות הרמה",phone:"",lang:"רוסית",certs:[{type:"מפעיל עגורן צריח",exp:D(300)},{type:"עבודה בגובה",exp:D(12)}],files:[],lastTrain:D(-200)},
+   {id:"w3",name:"סומצ׳אי ק.",prof:"ברזלן",sub:"קבלן משנה ברזל",phone:"",lang:"תאית",foreign:true,entry:D(-20),certs:[{type:"עבודה בגובה",exp:D(-9)}],files:[]},
+   {id:"w4",name:"דוד מזרחי",prof:"אתת",sub:"צוות הרמה",phone:"",lang:"עברית",certs:[{type:"אתת",exp:D(200)}],files:[],lastTrain:D(-30)}];
+  MEM.equip=[{id:"e1",kind:"עגורן צריח",name:"עגורן צריח 1",exp:D(70)},{id:"e2",kind:"משאבת בטון",name:"משאבת בטון",exp:""}];
+  MEM.records=[
+   {id:"r1",type:"hazard",date:D(-1),time:"08:10",by:"רונית כהן (ממונה בטיחות)",data:{cat:"עבודה בגובה",item:"פתח לא מגודר",loc:{b:"B",f:"5",a:"פנים"},sev:"מיידי",owner:"foreman",due:"now"},due:D(-1)},
+   {id:"r2",type:"machines",date:D(-1),time:"06:40",by:"יוסי לוי (מנהל עבודה)",data:{eq:{e1:"ok",e2:"ok"}}},
+   {id:"r3",type:"brief",date:D(-1),time:"06:45",by:"יוסי לוי (מנהל עבודה)",data:{cond:["חום כבד"],works:["טפסנות","הרמות בעגורן"],permits:["עבודה בגובה","הרמה בעגורן"],pre:{0:"ok",1:"bad",2:"ok",3:"ok",4:"ok",5:"ok"},lang:["עברית","ערבית"],att:[{w:"w1",name:"אחמד סעיד",t:"06:50",sig:""},{w:"w4",name:"דוד מזרחי",t:"06:51",sig:""}]},flag:"1 ליקויים"},
+   {id:"r4",type:"controller",date:D(-40),time:"10:00",by:"מהנדס בקר (דוגמה) (בקר בטיחות)",data:{stage:"שלד",topics:["עבודה בגובה","פיגומים","ציוד הרמה"],unacc:"לא",note:"נדרש לחזק מעקות בקומות 4–5"},sent:[{role:"client",d:D(-39),t:"09:00"},{role:"contractor",d:D(-39),t:"09:01"}]},
+   {id:"r5",type:"gov",date:D(-120),time:"12:00",by:"א.ב. בנייה בע״מ",data:{sub:"start",filed:D(-120)},files:[]}];
+  MEM.sitedocs=[]; MEM.risks={sel:["tower","height","edges","elec"],rate:{tower:{s:4,l:2},height:{s:4,l:3},edges:{s:4,l:2},elec:{s:3,l:2}}}; MEM.meta={demo:1};
+  KEYS.forEach(put)}
+
+/* ================= start ================= */
+(async()=>{IDB=await openDb(); if(!IDB) PERSIST=false;
+  for(const k of KEYS) MEM[k]=IDB?await idbGet("kv",k):undefined;
+  if(MEM.meta&&MEM.meta.demo&&!MEM.records){MEM.meta=undefined} // v1 data: reseed sample in the new structure
+  if(!MEM.meta) seed();
+  ["workers","records","equip","sitedocs"].forEach(k=>MEM[k]=MEM[k]||[]); MEM.risks=MEM.risks||{sel:[],rate:{}}; MEM.settings=MEM.settings||{};
+  if(IDB){try{await new Promise(res=>{const q=tx("files").openCursor(); q.onsuccess=()=>{const c=q.result; if(c){FILES[c.key]=c.value; c.continue()} else res()}; q.onerror=res})}catch(e){}}
+  route();
+  if(!IN_ARTIFACT&&"serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+}
+</script>
+
+</body></html>
